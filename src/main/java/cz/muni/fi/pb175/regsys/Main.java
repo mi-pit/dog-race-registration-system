@@ -1,5 +1,6 @@
 package cz.muni.fi.pb175.regsys;
 
+import cz.muni.fi.pb175.regsys.GUI.LogInDialog;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
 import cz.muni.fi.pb175.regsys.model.UserBase;
 import javafx.application.Application;
@@ -12,13 +13,14 @@ public class Main extends Application {
     private UserBase userBase;
 
     public static void main(String[] args) {
-        System.out.println("Hello, world!");
         launch();
     }
 
     @Override
     public void start(Stage stage) {
         userBase = UserBase.load();
+
+        LogInDialog.showLoginDialog(stage, userBase);
 
         BorderPane layout = new BorderPane();
         layout.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_BACKGROUND_COLOR));

@@ -1,6 +1,7 @@
 package cz.muni.fi.pb175.regsys;
 
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.model.UserBase;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.ScrollPane;
@@ -8,6 +9,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 public class Main extends Application {
+    private UserBase userBase;
+
     public static void main(String[] args) {
         System.out.println("Hello, world!");
         launch();
@@ -15,6 +18,8 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
+        userBase = UserBase.load();
+
         BorderPane layout = new BorderPane();
         layout.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_BACKGROUND_COLOR));
 
@@ -25,5 +30,7 @@ public class Main extends Application {
         stage.setTitle("Registrační systém");
         stage.setScene(scene);
         stage.show();
+
+        stage.setOnCloseRequest(e -> userBase.serialize());
     }
 }

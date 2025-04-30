@@ -61,13 +61,17 @@ public class LogInDialog {
         registerButton.setOnAction(e -> {
             String name = usernameTextField.getText();
             System.out.printf("Registration attempt as: '%s'; ", name);
-            if (name.isEmpty() || name.isBlank()) {
+            if (name.isBlank()) {
                 System.out.println("Invalid name");
                 return;
             }
             User user;
             if (userBase.hasUser(name)) {
                 System.out.println("User already exists");
+                return;
+            }
+            if (passwordField.getText().isBlank()) {
+                System.out.println("Password may not be blank");
                 return;
             }
             user = new User(name, passwordField.getText());

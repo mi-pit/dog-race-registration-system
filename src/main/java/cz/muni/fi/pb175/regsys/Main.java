@@ -1,30 +1,153 @@
 package cz.muni.fi.pb175.regsys;
 
-import cz.muni.fi.pb175.regsys.GUI.LogInDialog;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.model.UserBase;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.paint.Color;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class Main extends Application {
+    private final Button logOutButton = new Button("Log out");
+    private final Button logInButton = new Button("Log in or register"); // todo: or 'Change User'
+
+    private final Label currentUserLabel = new Label();
+
+
     private UserBase userBase;
+
 
     public static void main(String[] args) {
         launch();
+    }
+
+    private void setCurrentUser(User newCurrentUser) {
+        userBase.setCurrentUser(newCurrentUser);
+        if (userBase.getCurrentUser() != null) {
+            currentUserLabel.setText(
+                    "Currently logged in as: '" + userBase.getCurrentUser().getName() + "'");
+            logOutButton.setDisable(false);
+            logInButton.setText("Change User");
+        } else {
+            currentUserLabel.setText("No user logged in");
+            logOutButton.setDisable(true);
+            logInButton.setText("Log in or register");
+        }
+    }
+
+    private void showLoginDialog(Stage owner) {
+        Stage dialog = new Stage();
+        dialog.initModality(Modality.APPLICATION_MODAL);
+        dialog.initOwner(owner);
+        dialog.setTitle("Log in or Register");
+
+        Label usernameFieldLabel = new Label("Username");
+        Label passwordFieldLabel = new Label("Password");
+
+        TextField usernameTextField = new TextField();
+        PasswordField passwordField = new PasswordField();
+
+        Button logInButton = new Button("Log in");
+        Button registerButton = new Button("Register");
+
+        GridPane userLoginGrid = new GridPane();
+        Styles.setGridPadding(userLoginGrid, Styles.PADDING, Styles.PADDING);
+        userLoginGrid.setBorder(Styles.getBorder(Color.rgb(0x20, 0x20, 0x20), 5));
+        userLoginGrid.add(usernameFieldLabel, 0, 0);
+        userLoginGrid.add(usernameTextField, 1, 0);
+        userLoginGrid.add(passwordFieldLabel, 0, 1);
+        userLoginGrid.add(passwordField, 1, 1);
+
+        userLoginGrid.add(registerButton, 0, 2);
+        userLoginGrid.add(logInButton, 1, 2);
+
+        logInButton.setOnAction(e -> {
+            String name = Styles.getTextFieldString(usernameTextField);
+            System.out.printf("Login attempt as: %s; ", name);
+            User user;
+            if (!userBase.hasUser(name)) {
+                System.out.println("No such user");
+                return;
+            }
+            user = userBase.getUserFromName(name);
+            if (!user.verifyPassword(Styles.getTextFieldString(passwordField))) {
+                System.out.println("Invalid password");
+                return;
+            }
+
+            setCurrentUser(user);
+            System.out.println("Success");
+            dialog.close();
+        });
+
+        registerButton.setOnAction(e -> {
+            String name = usernameTextField.getText();
+            System.out.printf("Registration attempt as: '%s'; ", name);
+            if (name.isBlank()) {
+                System.out.println("Invalid name");
+                return;
+            }
+            User user;
+            if (passwordField.getText().isBlank()) {
+                System.out.println("Password may not be blank");
+                return;
+            }
+            if (userBase.hasUser(name)) {
+                System.out.println("User already exists");
+                return;
+            }
+            user = new User(name, passwordField.getText());
+            userBase.addUser(user);
+            setCurrentUser(user);
+            System.out.println("Success");
+            dialog.close();
+        });
+
+        Scene dialogScene = new Scene(userLoginGrid, 300, 200);
+        dialog.setScene(dialogScene);
+        dialog.setOnCloseRequest(e -> {
+            if (userBase.getCurrentUser() == null) {
+                return;
+            }
+            dialog.close();
+        });
+        dialog.showAndWait();
     }
 
     @Override
     public void start(Stage stage) {
         userBase = UserBase.load();
 
-        LogInDialog.showLoginDialog(stage, userBase);
+        setCurrentUser(null);
+        showMainStage(stage);
+    }
+
+    private void showMainStage(Stage stage) {
+        logInButton.setOnAction(e -> showLoginDialog(stage));
+        logOutButton.setOnAction(e -> setCurrentUser(null)); // todo: Confirmation dialog
+
+        GridPane header = new GridPane();
+        Styles.setGridPadding(header, Styles.PADDING, Styles.PADDING);
+        header.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_HEADER_COLOR));
+        header.add(currentUserLabel, 0, 0);
+        header.add(logInButton, 0, 1);
+        header.add(logOutButton, 1, 1);
+
+        // TODO: move buttons somewhere nicer
 
         BorderPane layout = new BorderPane();
         layout.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_BACKGROUND_COLOR));
 
+        layout.setTop(header);
         ScrollPane scroller = new ScrollPane();
         layout.setCenter(scroller);
 

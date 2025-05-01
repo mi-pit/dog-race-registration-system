@@ -1,6 +1,7 @@
 package cz.muni.fi.pb175.regsys.GUI;
 
 import javafx.geometry.Insets;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderStroke;
 import javafx.scene.layout.BorderStrokeStyle;
@@ -17,6 +18,7 @@ import java.util.Arrays;
 abstract public class Styles {
     public static final int PADDING = 10;
     public static final Color DEF_BACKGROUND_COLOR = Color.rgb(0xC0, 0xD0, 0xD0);
+    public static final Color DEF_HEADER_COLOR = Color.rgb(0xCC, 0x55, 0x55); // #C55
 
     public static final int BUTTON_CORNER_RADIUS = 3;
     public static final Color DEF_BUTTON_COLOR = Color.grayRgb(240);
@@ -26,6 +28,9 @@ abstract public class Styles {
     public static final Border INSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0);
     public static final Border OUTSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0, new BorderWidths(2));
 
+    public static String getTextFieldString(TextField t) {
+        return t.getText().strip();
+    }
 
     /**
      * Creates a css style string to feed to the .setStyle()

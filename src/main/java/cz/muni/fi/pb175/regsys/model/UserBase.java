@@ -78,15 +78,11 @@ public class UserBase implements Serializable {
         return users.stream().anyMatch(user -> user.getName().equals(username));
     }
 
-    public boolean hasUser(User user) {
-        return users.contains(user);
-    }
-
     public User getUserFromName(String name) {
         if (!hasUser(name))
             return null;
 
-        return users.stream().filter(user -> user.getName().equals(name)).findFirst().get();
+        return users.stream().filter(user -> user.getName().equals(name)).findFirst().get(); // surely this is fine
     }
 
     public User getCurrentUser() {

@@ -18,7 +18,7 @@ import java.util.Arrays;
 abstract public class Styles {
     public static final int PADDING = 10;
     public static final Color DEF_BACKGROUND_COLOR = Color.rgb(0xC0, 0xD0, 0xD0);
-    public static final Color DEF_HEADER_COLOR = Color.rgb(0xCC, 0x55, 0x55); // #C55
+    public static final Color DEF_HEADER_COLOR = Color.THISTLE;
 
     public static final int BUTTON_CORNER_RADIUS = 3;
     public static final Color DEF_BUTTON_COLOR = Color.grayRgb(240);

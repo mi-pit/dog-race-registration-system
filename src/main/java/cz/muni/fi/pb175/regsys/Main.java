@@ -1,14 +1,22 @@
 package cz.muni.fi.pb175.regsys;
 
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.data.TestDataGenerator;
+import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.model.UserBase;
 import javafx.application.Application;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
@@ -16,15 +24,17 @@ import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.util.List;
+import java.util.Optional;
+
 public class Main extends Application {
     private final Button logOutButton = new Button("Log out");
     private final Button logInButton = new Button("Log in or register"); // todo: or 'Change User'
 
     private final Label currentUserLabel = new Label();
 
-
+    private final TestDataGenerator testDataGenerator = new TestDataGenerator(); // todo: remove when DB connects
     private UserBase userBase;
-
 
     public static void main(String[] args) {
         launch();
@@ -127,14 +137,79 @@ public class Main extends Application {
     public void start(Stage stage) {
         userBase = UserBase.load();
 
+        //setUserAgentStylesheet(STYLESHEET_MODENA);
+
         setCurrentUser(null);
         showMainStage(stage);
     }
 
     private void showMainStage(Stage stage) {
         logInButton.setOnAction(e -> showLoginDialog(stage));
-        logOutButton.setOnAction(e -> setCurrentUser(null)); // todo: Confirmation dialog
+        logOutButton.setOnAction(e -> {
+            Alert confirmationAlert = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmationAlert.setTitle("Confirmation");
+            confirmationAlert.setHeaderText("Are you sure?");
+            confirmationAlert.setContentText("You will be logged out");
 
+            Optional<ButtonType> res = confirmationAlert.showAndWait();
+            if (res.isPresent() && res.get() == ButtonType.OK)
+                setCurrentUser(null);
+        });
+
+        BorderPane layout = new BorderPane();
+        layout.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_BACKGROUND_COLOR));
+
+        GridPane header = setUpHeader();
+        layout.setTop(header);
+
+        TabPane tabPane = setUpTabs();
+        layout.setCenter(tabPane);
+
+        Scene scene = new Scene(layout, 1100, 800);
+        stage.setTitle("Registrační systém");
+        stage.setScene(scene);
+        stage.show();
+
+        stage.setOnCloseRequest(e -> userBase.serialize());
+    }
+
+    private TableView<Dog> getDogTable() {
+        TableView<Dog> table = new TableView<>();
+
+        TableColumn<Dog, String> nameColumn = new TableColumn<>("Name");
+        nameColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getName()));
+
+        TableColumn<Dog, String> ownerColumn = new TableColumn<>("Owner");
+        ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getOwner().name()));
+
+        List<Dog> dogs = testDataGenerator.getDogs(10);
+
+        var cols = table.getColumns();
+        cols.add(nameColumn);
+        cols.add(ownerColumn);
+
+        table.getItems().addAll(dogs);
+
+        return table;
+    }
+
+    private TabPane setUpTabs() {
+
+        Tab racesTab = new Tab("Závody");
+        racesTab.setClosable(false);
+
+        TableView<Dog> dogTable = getDogTable();
+
+        Tab dogsTab = new Tab("Psi");
+        dogsTab.setContent(dogTable);
+
+        TabPane tabPane = new TabPane(racesTab, dogsTab);
+        tabPane.setStyle(Styles.getBackgroundColorStyle(Color.LAVENDER));
+
+        return tabPane;
+    }
+
+    private GridPane setUpHeader() {
         GridPane header = new GridPane();
         Styles.setGridPadding(header, Styles.PADDING, Styles.PADDING);
         header.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_HEADER_COLOR));
@@ -143,19 +218,6 @@ public class Main extends Application {
         header.add(logOutButton, 1, 1);
 
         // TODO: move buttons somewhere nicer
-
-        BorderPane layout = new BorderPane();
-        layout.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_BACKGROUND_COLOR));
-
-        layout.setTop(header);
-        ScrollPane scroller = new ScrollPane();
-        layout.setCenter(scroller);
-
-        Scene scene = new Scene(layout, 1100, 800);
-        stage.setTitle("Registrační systém");
-        stage.setScene(scene);
-        stage.show();
-
-        stage.setOnCloseRequest(e -> userBase.serialize());
+        return header;
     }
 }

@@ -6,16 +6,15 @@ import java.util.Objects;
 public class Dog { // todo? record
     private String name;
     private LocalDate birthDate;
+    private User owner;
 
-    private Person owner;
-
-    public Dog(String name, Person owner, LocalDate birthDate) {
+    public Dog(String name, User owner, LocalDate birthDate) {
         this.name = Objects.requireNonNull(name, "Name must not be null");
         this.owner = Objects.requireNonNull(owner, "Owner must not be null");
         this.birthDate = birthDate;
     }
 
-    public Person getOwner() {
+    public User getOwner() {
         return owner;
     }
 

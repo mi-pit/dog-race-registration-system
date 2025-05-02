@@ -46,6 +46,10 @@ public class UserBase implements Serializable {
         UserBase users = UserBase.deserialize();
         if (users == null)
             users = new UserBase();
+
+        User admin = new User("Admin", "ADMIN123"); // fixme
+        users.addUser(admin);
+
         return users;
     }
 

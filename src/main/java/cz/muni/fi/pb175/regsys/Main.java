@@ -6,35 +6,45 @@ import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.model.UserBase;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.event.ActionEvent;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.util.List;
 import java.util.Optional;
 
 public class Main extends Application {
-    private final Button logOutButton = new Button("Log out");
-    private final Button logInButton = new Button("Log in or register"); // todo: or 'Change User'
+    private static final String LOGIN_BUTTON_TEXT = "Přihlášení/Registrace";
+
+    private final Button logOutButton = new Button("Odhlášení");
+    private final Button logInButton = new Button(LOGIN_BUTTON_TEXT); // todo: or 'Change User'
 
     private final Label currentUserLabel = new Label();
-
-    private final TestDataGenerator testDataGenerator = new TestDataGenerator(); // todo: remove when DB connects
     private UserBase userBase;
+
+    private TestDataGenerator testDataGenerator; // todo: remove when DB connects
+    private Dialog<User> loginDialog;
 
     public static void main(String[] args) {
         launch();
@@ -43,113 +53,149 @@ public class Main extends Application {
     private void setCurrentUser(User newCurrentUser) {
         userBase.setCurrentUser(newCurrentUser);
         if (userBase.getCurrentUser() != null) {
-            currentUserLabel.setText(
-                    "Currently logged in as: '" + userBase.getCurrentUser().getName() + "'");
+            currentUserLabel.setText("'" + userBase.getCurrentUser().getName() + "'");
             logOutButton.setDisable(false);
-            logInButton.setText("Change User");
+            logInButton.setText("Změnit uživatele");
         } else {
-            currentUserLabel.setText("No user logged in");
+            currentUserLabel.setText("");
             logOutButton.setDisable(true);
-            logInButton.setText("Log in or register");
+            logInButton.setText(LOGIN_BUTTON_TEXT);
         }
     }
 
-    private void showLoginDialog(Stage owner) {
-        Stage dialog = new Stage();
-        dialog.initModality(Modality.APPLICATION_MODAL);
-        dialog.initOwner(owner);
-        dialog.setTitle("Log in or Register");
+    private void showLoginDialog() {
+        Optional<User> user = loginDialog.showAndWait();
+        user.ifPresent(this::setCurrentUser);
+    }
 
-        Label usernameFieldLabel = new Label("Username");
-        Label passwordFieldLabel = new Label("Password");
+    private Dialog<User> setupLoginDialog() {
+        Dialog<User> dialog = new Dialog<>();
+        dialog.setTitle("Přihlášení / Registrace");
+        dialog.setHeaderText("Zadejte uživatelské jméno a heslo");
 
-        TextField usernameTextField = new TextField();
+        ButtonType loginButtonType = new ButtonType("Přihlásit", ButtonBar.ButtonData.APPLY);
+        ButtonType registerButtonType = new ButtonType("Registrovat", ButtonBar.ButtonData.APPLY);
+        ButtonType cancelButtonType = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().addAll(loginButtonType, registerButtonType, cancelButtonType);
+
+        GridPane grid = new GridPane();
+        Styles.setGridPadding(grid, Styles.PADDING, Styles.PADDING);
+
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Jméno");
         PasswordField passwordField = new PasswordField();
+        passwordField.setPromptText("Heslo");
 
-        Button logInButton = new Button("Log in");
-        Button registerButton = new Button("Register");
+        grid.add(new Label("Jméno:"), 0, 0);
+        grid.add(usernameField, 1, 0);
+        grid.add(new Label("Heslo:"), 0, 1);
+        grid.add(passwordField, 1, 1);
 
-        GridPane userLoginGrid = new GridPane();
-        Styles.setGridPadding(userLoginGrid, Styles.PADDING, Styles.PADDING);
-        userLoginGrid.setBorder(Styles.getBorder(Color.rgb(0x20, 0x20, 0x20), 5));
-        userLoginGrid.add(usernameFieldLabel, 0, 0);
-        userLoginGrid.add(usernameTextField, 1, 0);
-        userLoginGrid.add(passwordFieldLabel, 0, 1);
-        userLoginGrid.add(passwordField, 1, 1);
+        Node loginButton = dialog.getDialogPane().lookupButton(loginButtonType);
+        loginButton.setDisable(true);
+        Node registerButton = dialog.getDialogPane().lookupButton(registerButtonType);
+        registerButton.setDisable(true);
 
-        userLoginGrid.add(registerButton, 0, 2);
-        userLoginGrid.add(logInButton, 1, 2);
-
-        logInButton.setOnAction(e -> {
-            String name = Styles.getTextFieldString(usernameTextField);
-            System.out.printf("Login attempt as: %s; ", name);
-            User user;
-            if (!userBase.hasUser(name)) {
-                System.out.println("No such user");
-                return;
-            }
-            user = userBase.getUserFromName(name);
-            if (!user.verifyPassword(Styles.getTextFieldString(passwordField))) {
-                System.out.println("Invalid password");
-                return;
-            }
-
-            setCurrentUser(user);
-            System.out.println("Success");
-            dialog.close();
+        usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
+            boolean isInvalid = newValue.trim().isEmpty();
+            loginButton.setDisable(isInvalid);
+            registerButton.setDisable(isInvalid);
         });
 
-        registerButton.setOnAction(e -> {
-            String name = usernameTextField.getText();
-            System.out.printf("Registration attempt as: '%s'; ", name);
-            if (name.isBlank()) {
-                System.out.println("Invalid name");
+        loginButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String username = Styles.getTextFieldString(usernameField);
+            String password = passwordField.getText();
+
+            if (username.isBlank()) {
+                showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování",
+                        "Nebylo zadáno žádné uživatelské jméno.");
+                event.consume();
+            }
+
+            if (!userBase.hasUser(username)) {
+                showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Uživatel neexistuje.");
+                event.consume(); // Prevents dialog from closing
                 return;
             }
-            User user;
-            if (passwordField.getText().isBlank()) {
-                System.out.println("Password may not be blank");
-                return;
+
+            User user = userBase.getUserFromName(username);
+            if (!user.verifyPassword(password)) {
+                showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Špatné heslo.");
+                event.consume();
             }
-            if (userBase.hasUser(name)) {
-                System.out.println("User already exists");
-                return;
-            }
-            user = new User(name, passwordField.getText());
-            userBase.addUser(user);
-            setCurrentUser(user);
-            System.out.println("Success");
-            dialog.close();
         });
 
-        Scene dialogScene = new Scene(userLoginGrid, 300, 200);
-        dialog.setScene(dialogScene);
-        dialog.setOnCloseRequest(e -> {
-            if (userBase.getCurrentUser() == null) {
-                return;
+        registerButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String username = Styles.getTextFieldString(usernameField);
+            String password = passwordField.getText();
+
+            if (username.isBlank()) {
+                showAlert(Alert.AlertType.WARNING, "Chyba při registraci",
+                        "Nebylo zadáno žádné uživatelské jméno.");
+                event.consume();
             }
-            dialog.close();
+
+            if (userBase.hasUser(username)) {
+                showAlert(Alert.AlertType.WARNING, "Chyba při registraci", "Uživatel již existuje.");
+                event.consume();
+            }
+
+            userBase.addUser(new User(username, password));
         });
-        dialog.showAndWait();
+
+        dialog.getDialogPane().setContent(grid);
+
+        Platform.runLater(usernameField::requestFocus);
+
+        dialog.setResultConverter(dialogButton -> {
+            // Credentials are valid here, see above
+            try {
+                String username = Styles.getTextFieldString(usernameField);
+                if (dialogButton != cancelButtonType) {
+                    return userBase.getUserFromName(username);
+                }
+                return null;
+            } finally {
+                usernameField.setText("");
+                passwordField.setText("");
+            }
+        });
+
+        return dialog;
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        System.out.printf("Showing alert type=%s, title=%s, message=%s\n", type.name(), title, message);
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(message);
+        alert.showAndWait();
     }
 
     @Override
     public void start(Stage stage) {
-        userBase = UserBase.load();
+        try {
+            setUserAgentStylesheet(STYLESHEET_MODENA);
+            userBase = UserBase.load();
+            testDataGenerator = new TestDataGenerator(userBase);
+            loginDialog = setupLoginDialog();
 
-        //setUserAgentStylesheet(STYLESHEET_MODENA);
-
-        setCurrentUser(null);
-        showMainStage(stage);
+            setCurrentUser(null);
+            showMainStage(stage);
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Error in main window", e.getMessage());
+            System.exit(1);
+        }
     }
 
     private void showMainStage(Stage stage) {
-        logInButton.setOnAction(e -> showLoginDialog(stage));
+        logInButton.setOnAction(e -> showLoginDialog());
         logOutButton.setOnAction(e -> {
             Alert confirmationAlert = new Alert(Alert.AlertType.CONFIRMATION);
-            confirmationAlert.setTitle("Confirmation");
-            confirmationAlert.setHeaderText("Are you sure?");
-            confirmationAlert.setContentText("You will be logged out");
+            confirmationAlert.setTitle("Potvrzení");
+            confirmationAlert.setHeaderText("Jste si jisti?");
+            confirmationAlert.setContentText("Budete odhlášeni");
 
             Optional<ButtonType> res = confirmationAlert.showAndWait();
             if (res.isPresent() && res.get() == ButtonType.OK)
@@ -159,7 +205,7 @@ public class Main extends Application {
         BorderPane layout = new BorderPane();
         layout.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_BACKGROUND_COLOR));
 
-        GridPane header = setUpHeader();
+        Pane header = setUpHeader();
         layout.setTop(header);
 
         TabPane tabPane = setUpTabs();
@@ -176,13 +222,13 @@ public class Main extends Application {
     private TableView<Dog> getDogTable() {
         TableView<Dog> table = new TableView<>();
 
-        TableColumn<Dog, String> nameColumn = new TableColumn<>("Name");
+        TableColumn<Dog, String> nameColumn = new TableColumn<>("Jméno");
         nameColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getName()));
 
-        TableColumn<Dog, String> ownerColumn = new TableColumn<>("Owner");
-        ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getOwner().name()));
+        TableColumn<Dog, String> ownerColumn = new TableColumn<>("Vlastník");
+        ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getOwner().getName()));
 
-        List<Dog> dogs = testDataGenerator.getDogs(10);
+        List<Dog> dogs = testDataGenerator.getDogs(100);
 
         var cols = table.getColumns();
         cols.add(nameColumn);
@@ -190,34 +236,60 @@ public class Main extends Application {
 
         table.getItems().addAll(dogs);
 
+        table.setRowFactory(tv -> {
+            TableRow<Dog> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    Dog selectedDog = row.getItem();
+
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                    alert.setTitle("Dog Information");
+                    alert.setHeaderText(selectedDog.getName());
+                    alert.setContentText("Owner: " + selectedDog.getOwner().getName());
+                    alert.showAndWait();
+                }
+            });
+            return row;
+        });
+
+        table.setPadding(new Insets(Styles.PADDING));
         return table;
     }
 
-    private TabPane setUpTabs() {
+    /* TableView<Race> */ Node getRacesTable() { // todo
+        Label label = new Label("Závod :)");
+        label.setPadding(new Insets(Styles.PADDING));
 
+        return label;
+    }
+
+    private TabPane setUpTabs() {
         Tab racesTab = new Tab("Závody");
         racesTab.setClosable(false);
-
-        TableView<Dog> dogTable = getDogTable();
+        racesTab.setContent(getRacesTable());
 
         Tab dogsTab = new Tab("Psi");
-        dogsTab.setContent(dogTable);
+        dogsTab.setClosable(false);
+        dogsTab.setContent(getDogTable());
 
-        TabPane tabPane = new TabPane(racesTab, dogsTab);
+        TabPane tabPane = new TabPane(dogsTab, racesTab);
         tabPane.setStyle(Styles.getBackgroundColorStyle(Color.LAVENDER));
 
         return tabPane;
     }
 
-    private GridPane setUpHeader() {
+    private Pane setUpHeader() {
         GridPane header = new GridPane();
         Styles.setGridPadding(header, Styles.PADDING, Styles.PADDING);
         header.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_HEADER_COLOR));
+        header.setBorder(Styles.INSIDE_BORDER);
         header.add(currentUserLabel, 0, 0);
         header.add(logInButton, 0, 1);
         header.add(logOutButton, 1, 1);
 
-        // TODO: move buttons somewhere nicer
-        return header;
+        BorderPane headerBorder = new BorderPane();
+        headerBorder.setRight(header);
+
+        return headerBorder;
     }
 }

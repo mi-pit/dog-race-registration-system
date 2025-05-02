@@ -1,23 +1,32 @@
 package cz.muni.fi.pb175.regsys.data;
 
 import cz.muni.fi.pb175.regsys.model.Dog;
-import cz.muni.fi.pb175.regsys.model.Person;
 import cz.muni.fi.pb175.regsys.model.User;
+import cz.muni.fi.pb175.regsys.model.UserBase;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 public class TestDataGenerator {
     private final List<String> personNames = new ArrayList<>();
     private final List<String> dogNames = new ArrayList<>();
 
-    public TestDataGenerator() {
-        getPersonNames();
-        getDogNames();
+    private final UserBase userBase;
+
+    public TestDataGenerator(UserBase users) {
+        userBase = Objects.requireNonNull(users, "how can this be null");
+
+        initPersonNames();
+        initDogNames();
+
+        for (String name : personNames) {
+            userBase.addUser(new User(name, ""));
+        }
     }
 
-    private void getDogNames() {
+    private void initDogNames() {
         dogNames.add("Baryk");
         dogNames.add("Žeryk");
         dogNames.add("Princezna");
@@ -26,7 +35,7 @@ public class TestDataGenerator {
 
     public Dog getDog() {
         return new Dog(dogNames.get(new Random().nextInt(0, dogNames.size())),
-                new Person(personNames.get(new Random().nextInt(0, personNames.size()))),
+                userBase.getUserFromName(personNames.get(new Random().nextInt(0, personNames.size()))),
                 null);
     }
 
@@ -39,16 +48,12 @@ public class TestDataGenerator {
         return ls;
     }
 
-    private void getPersonNames() {
+    private void initPersonNames() {
         personNames.add("Karel Matýšek");
         personNames.add("Karel Vana");
         personNames.add("Kája Mařík");
         personNames.add("KHL");
         personNames.add("Lordiiik12");
         personNames.add("Tlusťoch");
-    }
-
-    public User getUser() {
-        return new User("*" + personNames.get(new Random().nextInt(0, personNames.size())), "");
     }
 }

@@ -224,10 +224,10 @@ public class Main extends Application {
         TableView<Dog> table = new TableView<>();
 
         TableColumn<Dog, String> nameColumn = new TableColumn<>("Jméno");
-        nameColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getName()));
+        nameColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().name()));
 
         TableColumn<Dog, String> ownerColumn = new TableColumn<>("Vlastník");
-        ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getOwner().getName()));
+        ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().owner().getName()));
 
         List<Dog> dogs = testDataGenerator.getDogs(100);
 
@@ -245,8 +245,8 @@ public class Main extends Application {
 
                     Alert alert = new Alert(Alert.AlertType.INFORMATION);
                     alert.setTitle("Dog Information");
-                    alert.setHeaderText(selectedDog.getName());
-                    alert.setContentText("Owner: " + selectedDog.getOwner().getName());
+                    alert.setHeaderText(selectedDog.name());
+                    alert.setContentText("Owner: " + selectedDog.owner().getName());
                     alert.showAndWait();
                 }
             });

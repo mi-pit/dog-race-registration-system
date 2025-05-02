@@ -1,4 +1,6 @@
-package cz.muni.fi.pb175.regsys.model;
+package cz.muni.fi.pb175.regsys.storage;
+
+import cz.muni.fi.pb175.regsys.model.User;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;

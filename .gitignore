@@ -42,4 +42,4 @@ build/
 # stuff I added
 mvnw.cmd
 .mvn/
-.users.data
+*.data

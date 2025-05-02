@@ -4,7 +4,8 @@ import cz.muni.fi.pb175.regsys.GUI.Styles;
 import cz.muni.fi.pb175.regsys.data.TestDataGenerator;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.User;
-import cz.muni.fi.pb175.regsys.model.UserBase;
+import cz.muni.fi.pb175.regsys.storage.DogRepository;
+import cz.muni.fi.pb175.regsys.storage.UserBase;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -42,6 +43,7 @@ public class Main extends Application {
 
     private final Label currentUserLabel = new Label();
     private UserBase userBase;
+    private DogRepository dogRepository;
 
     private TestDataGenerator testDataGenerator; // todo: remove when DB connects
 
@@ -178,7 +180,10 @@ public class Main extends Application {
         try {
             setUserAgentStylesheet(STYLESHEET_MODENA);
             userBase = UserBase.load();
+            dogRepository = DogRepository.load();
+
             testDataGenerator = new TestDataGenerator(userBase);
+
             loginDialog = setupLoginDialog();
 
             setCurrentUser(null);
@@ -217,7 +222,10 @@ public class Main extends Application {
         stage.setScene(scene);
         stage.show();
 
-        stage.setOnCloseRequest(e -> userBase.serialize());
+        stage.setOnCloseRequest(e -> {
+            userBase.serialize();
+            dogRepository.serialize();
+        });
     }
 
     private TableView<Dog> getDogTable() {
@@ -281,7 +289,6 @@ public class Main extends Application {
     private Pane setUpHeader() {
         GridPane loginHeaderGrid = new GridPane();
         Styles.setGridPadding(loginHeaderGrid, Styles.PADDING, Styles.PADDING);
-        //loginHeaderGrid.setBorder(Styles.INSIDE_BORDER);
         loginHeaderGrid.add(currentUserLabel, 0, 0);
         loginHeaderGrid.add(logInButton, 0, 1);
         loginHeaderGrid.add(logOutButton, 1, 1);

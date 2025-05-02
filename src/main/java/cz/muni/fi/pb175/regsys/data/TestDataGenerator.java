@@ -2,7 +2,7 @@ package cz.muni.fi.pb175.regsys.data;
 
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.User;
-import cz.muni.fi.pb175.regsys.model.UserBase;
+import cz.muni.fi.pb175.regsys.storage.UserBase;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,9 @@
 package cz.muni.fi.pb175.regsys.GUI;
 
 import javafx.geometry.Insets;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderStroke;
@@ -11,6 +14,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 
 import java.util.Arrays;
+
+import static cz.muni.fi.pb175.regsys.GUI.Styles.StyleGround.BACK;
+import static cz.muni.fi.pb175.regsys.GUI.Styles.StyleGround.FORE;
 
 /**
  * An abstract class with constants to ensure visual unity in a JavaFX app
@@ -33,20 +39,20 @@ abstract public class Styles {
     }
 
     /**
-     * Creates a css style string to feed to the .setStyle()
-     * functions to change the background color.<br>
+     * Creates a css style string to feed to the {@link Node#setStyle(String)}
+     * functions to change the color.<br>
      *
-     * @param rgb A String with the Hex representation of the desired color.<br>
-     *            Must be 3, 6 or 8 hex characters long
-     * @return A string with the style to set the background color
+     * @param rgbStr A String with the Hex representation of the desired color.<br>
+     *               Must be 3, 6 or 8 hex characters long
+     * @return A string with the style to set the color
      */
-    public static String getBackgroundColorStyle(String rgb) {
+    public static String getColorStyle(StyleGround ground, String rgbStr) {
         if (Arrays.stream(new int[]{3, 6, 8}) // the string must be a certain length
-                .noneMatch(e -> e == rgb.length())) {
-            System.err.println("getBackgroundColorStyle: invalid rgb value");
+                .noneMatch(e -> e == rgbStr.length())) {
+            System.err.println("getBackgroundColorStyle: invalid rgbStr value");
             throw new IllegalArgumentException("Invalid format");
         }
-        return "-fx-background-color: #" + rgb + ";";
+        return "-fx-" + ground.name().toLowerCase() + "ground-color: #" + rgbStr + ";";
     }
 
     /**
@@ -59,10 +65,10 @@ abstract public class Styles {
      * @param op opacity
      * @return A string with the style to set the background color
      */
-    public static String getBackgroundColorStyle(int r, int g, int b, int op) {
-        String rgb = String.format("%02X%02X%02X%02X", r, g, b, op);
+    public static String getColorStyle(StyleGround ground, int r, int g, int b, int op) {
+        String rgbStr = String.format("%02X%02X%02X%02X", r, g, b, op);
         // the "%02X" formats the number as two hexadecimal digits
-        return getBackgroundColorStyle(rgb);
+        return getColorStyle(ground, rgbStr);
     }
 
     /**
@@ -74,8 +80,8 @@ abstract public class Styles {
      * @param b amount of blue from 0 to 0xff (255)
      * @return A string with the style to set the background color
      */
-    public static String getBackgroundColorStyle(int r, int g, int b) {
-        return getBackgroundColorStyle(r, g, b, 0xff); // full opacity
+    public static String getColorStyle(StyleGround ground, int r, int g, int b) {
+        return getColorStyle(ground, r, g, b, 0xff); // full opacity
     }
 
     /**
@@ -85,14 +91,13 @@ abstract public class Styles {
      * @param rgb A Color
      * @return A string with the style to set the background color
      */
-    public static String getBackgroundColorStyle(Color rgb) {
-        return getBackgroundColorStyle(
+    public static String getColorStyle(StyleGround ground, Color rgb) {
+        return getColorStyle(ground,
                 (int) (rgb.getRed() * 0xff),
                 (int) (rgb.getGreen() * 0xff),
                 (int) (rgb.getBlue() * 0xff)
         );
     }
-
 
     /**
      * Offsets a color by ‹ r, g, b › amount. If the total value for a color
@@ -124,7 +129,6 @@ abstract public class Styles {
         return offsetColor(rgb, off, off, off);
     }
 
-
     /**
      * Sets a GridPane's padding both in and out (in pixels)
      *
@@ -137,7 +141,6 @@ abstract public class Styles {
         grid.setHgap(padIn);
         grid.setPadding(new Insets(padOut));
     }
-
 
     /**
      * Creates a new Border object with a set color and corner radius<br>
@@ -166,4 +169,15 @@ abstract public class Styles {
                 new CornerRadii(radius),
                 widths));
     }
+
+    public static Button getHeaderButton(String str) {
+        Button button = new Button(str);
+        button.setStyle(Styles.getColorStyle(BACK, 0, 0, 0, 0)
+                + Styles.getColorStyle(FORE, Styles.DEF_HEADER_COLOR.invert()));
+        button.setCursor(Cursor.HAND);
+        button.setBorder(INSIDE_BORDER);
+        return button;
+    }
+
+    public enum StyleGround {FORE, BACK}
 }

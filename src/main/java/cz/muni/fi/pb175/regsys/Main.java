@@ -37,13 +37,14 @@ import java.util.Optional;
 public class Main extends Application {
     private static final String LOGIN_BUTTON_TEXT = "Přihlášení/Registrace";
 
-    private final Button logOutButton = new Button("Odhlášení");
-    private final Button logInButton = new Button(LOGIN_BUTTON_TEXT); // todo: or 'Change User'
+    private final Button logOutButton = Styles.getHeaderButton("Odhlášení");
+    private final Button logInButton = Styles.getHeaderButton(LOGIN_BUTTON_TEXT);
 
     private final Label currentUserLabel = new Label();
     private UserBase userBase;
 
     private TestDataGenerator testDataGenerator; // todo: remove when DB connects
+
     private Dialog<User> loginDialog;
 
     public static void main(String[] args) {
@@ -203,7 +204,7 @@ public class Main extends Application {
         });
 
         BorderPane layout = new BorderPane();
-        layout.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_BACKGROUND_COLOR));
+        layout.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.DEF_BACKGROUND_COLOR));
 
         Pane header = setUpHeader();
         layout.setTop(header);
@@ -252,7 +253,6 @@ public class Main extends Application {
             return row;
         });
 
-        table.setPadding(new Insets(Styles.PADDING));
         return table;
     }
 
@@ -273,23 +273,36 @@ public class Main extends Application {
         dogsTab.setContent(getDogTable());
 
         TabPane tabPane = new TabPane(dogsTab, racesTab);
-        tabPane.setStyle(Styles.getBackgroundColorStyle(Color.LAVENDER));
+        tabPane.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Color.LAVENDER));
 
         return tabPane;
     }
 
     private Pane setUpHeader() {
-        GridPane header = new GridPane();
-        Styles.setGridPadding(header, Styles.PADDING, Styles.PADDING);
-        header.setStyle(Styles.getBackgroundColorStyle(Styles.DEF_HEADER_COLOR));
-        header.setBorder(Styles.INSIDE_BORDER);
-        header.add(currentUserLabel, 0, 0);
-        header.add(logInButton, 0, 1);
-        header.add(logOutButton, 1, 1);
+        GridPane loginHeaderGrid = new GridPane();
+        Styles.setGridPadding(loginHeaderGrid, Styles.PADDING, Styles.PADDING);
+        //loginHeaderGrid.setBorder(Styles.INSIDE_BORDER);
+        loginHeaderGrid.add(currentUserLabel, 0, 0);
+        loginHeaderGrid.add(logInButton, 0, 1);
+        loginHeaderGrid.add(logOutButton, 1, 1);
 
-        BorderPane headerBorder = new BorderPane();
-        headerBorder.setRight(header);
 
-        return headerBorder;
+        BorderPane header = new BorderPane();
+        header.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.DEF_HEADER_COLOR));
+        header.setBorder(Styles.OUTSIDE_BORDER);
+
+        header.setRight(loginHeaderGrid);
+
+        Button dogRegButton = Styles.getHeaderButton("Zaregistrovat psa");
+        Button raceRegButton = Styles.getHeaderButton("Přihlásit se k závodu"); // ?
+
+        GridPane buttons = new GridPane();
+        buttons.add(dogRegButton, 0, 0);
+        buttons.add(raceRegButton, 1, 0);
+        Styles.setGridPadding(buttons, Styles.PADDING, Styles.PADDING);
+
+        header.setCenter(buttons);
+
+        return header;
     }
 }

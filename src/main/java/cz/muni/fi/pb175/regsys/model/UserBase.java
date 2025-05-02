@@ -25,7 +25,7 @@ public class UserBase implements Serializable {
     }
 
     /**
-     * Reads from the 'users.data' file and saves them in a new Userbase object
+     * Reads from the '.users.data' file and saves them in a new Userbase object
      *
      * @return A brand-new object with all the users saved in the data file
      */

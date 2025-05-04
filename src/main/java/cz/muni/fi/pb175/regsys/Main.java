@@ -43,7 +43,6 @@ public class Main extends Application {
     private final Label currentUserLabel = new Label();
 
     private final ObservableList<Dog> observableDogsList = FXCollections.observableArrayList();
-    private TableView<Dog> dogTable;
     private UserBase userBase;
     private DogRepository dogRepository;
 
@@ -111,8 +110,7 @@ public class Main extends Application {
             showMainStage(stage);
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Error in main window", e.getMessage());
-            System.exit(1);
+            showAlert(Alert.AlertType.ERROR, "Chyba v hlavním okně", e.getMessage());
         }
     }
 
@@ -166,6 +164,9 @@ public class Main extends Application {
         TableColumn<Dog, String> ownerColumn = new TableColumn<>("Vlastník");
         ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().owner().getName()));
 
+        TableColumn<Dog, String> sizeColumn = new TableColumn<>("Velikost");
+        sizeColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().size().displayName()));
+
         TableColumn<Dog, String> birthdateColumn = new TableColumn<>("Věk");
         birthdateColumn.setCellValueFactory(
                 data -> new SimpleStringProperty(String.valueOf(
@@ -174,6 +175,7 @@ public class Main extends Application {
         var cols = table.getColumns();
         cols.add(nameColumn);
         cols.add(ownerColumn);
+        cols.add(sizeColumn);
         cols.add(birthdateColumn);
 
         table.setRowFactory(tv -> {
@@ -202,7 +204,7 @@ public class Main extends Application {
         racesTab.setClosable(false);
         racesTab.setContent(getRacesTable());
 
-        dogTable = getDogTable();
+        TableView<Dog> dogTable = getDogTable();
 
         Tab dogsTab = new Tab("Psi");
         dogsTab.setClosable(false);

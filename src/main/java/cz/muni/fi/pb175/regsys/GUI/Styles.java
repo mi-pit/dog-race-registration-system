@@ -56,7 +56,7 @@ abstract public class Styles {
     }
 
     /**
-     * Creates a css style string to feed to the .setStyle()
+     * Creates a css style string to feed to the {@link Node#setStyle(String)}
      * functions to change the background color.<br>
      *
      * @param r  amount of red from 0 to 0xff (255)
@@ -72,7 +72,7 @@ abstract public class Styles {
     }
 
     /**
-     * Creates a css style string to feed to the .setStyle()
+     * Creates a css style string to feed to the {@link Node#setStyle(String)}
      * functions to change the background color.<br>
      *
      * @param r amount of red from 0 to 0xff (255)
@@ -85,7 +85,7 @@ abstract public class Styles {
     }
 
     /**
-     * Creates a css style string to feed to the .setStyle()
+     * Creates a css style string to feed to the {@link Node#setStyle(String)}
      * functions to change the background color.<br>
      *
      * @param rgb A Color
@@ -95,7 +95,8 @@ abstract public class Styles {
         return getColorStyle(ground,
                 (int) (rgb.getRed() * 0xff),
                 (int) (rgb.getGreen() * 0xff),
-                (int) (rgb.getBlue() * 0xff)
+                (int) (rgb.getBlue() * 0xff),
+                (int) (rgb.getOpacity() * 0xff)
         );
     }
 
@@ -130,7 +131,7 @@ abstract public class Styles {
     }
 
     /**
-     * Sets a GridPane's padding both in and out (in pixels)
+     * Sets a {@link GridPane}'s padding both in and out
      *
      * @param grid   GridPane to be padded
      * @param padIn  Inner padding

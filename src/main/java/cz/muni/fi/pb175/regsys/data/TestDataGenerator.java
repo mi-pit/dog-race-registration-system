@@ -1,6 +1,7 @@
 package cz.muni.fi.pb175.regsys.data;
 
 import cz.muni.fi.pb175.regsys.model.Dog;
+import cz.muni.fi.pb175.regsys.model.DogSize;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.DogRepository;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
@@ -37,8 +38,8 @@ public class TestDataGenerator {
                     LocalDate.of(
                             getRandomNumber(LocalDate.now().getYear() - 30, LocalDate.now().getYear()),
                             getRandomNumber(1, 13),
-                            getRandomNumber(1, 29)))
-            );
+                            getRandomNumber(1, 29)),
+                    DogSize.values()[getRandomNumber(0, DogSize.values().length)]));
         }
     }
 

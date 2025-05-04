@@ -1,14 +1,16 @@
 package cz.muni.fi.pb175.regsys;
 
 import cz.muni.fi.pb175.regsys.GUI.DogRegistrationFormDialog;
+import cz.muni.fi.pb175.regsys.GUI.EntityTable;
 import cz.muni.fi.pb175.regsys.GUI.LoginFormDialog;
+import cz.muni.fi.pb175.regsys.GUI.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
 import cz.muni.fi.pb175.regsys.data.TestDataGenerator;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.DogRepository;
-import cz.muni.fi.pb175.regsys.storage.Repository;
+import cz.muni.fi.pb175.regsys.storage.RaceRepository;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
 import javafx.application.Application;
 import javafx.beans.property.SimpleStringProperty;
@@ -30,16 +32,22 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.util.Pair;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.List;
 import java.util.Optional;
 
 public class Main extends Application {
+    private static final User ADMIN_USER = new User("Admin", "ADMIN123"); // fixme
+
     private static final String LOGIN_BUTTON_TEXT = "Přihlášení/Registrace";
 
     private final Button logOutButton = Styles.getHeaderButton("Odhlášení");
     private final Button logInButton = Styles.getHeaderButton(LOGIN_BUTTON_TEXT);
+    private final Button raceRegButton = Styles.getHeaderButton("Přidat závod");
+
     private final Label currentUserLabel = new Label();
 
     private final ObservableList<Dog> observableDogsList = FXCollections.observableArrayList();
@@ -47,7 +55,7 @@ public class Main extends Application {
 
     private UserBase userBase;
     private DogRepository dogRepository; // todo?: make Repository<Dog/...>
-    private Repository<Race> raceRepository;
+    private RaceRepository raceRepository;
 
     private TestDataGenerator testDataGenerator; // todo: remove when DB connects
 
@@ -78,6 +86,7 @@ public class Main extends Application {
             logOutButton.setDisable(true);
             logInButton.setText(LOGIN_BUTTON_TEXT);
         }
+        raceRegButton.setVisible(ADMIN_USER.equals(newCurrentUser));
     }
 
     private void showLoginDialog() {
@@ -112,11 +121,13 @@ public class Main extends Application {
             setUserAgentStylesheet(STYLESHEET_MODENA);
             userBase = UserBase.load();
             dogRepository = DogRepository.load();
+            raceRepository = RaceRepository.load();
 
             // testDataGenerator = new TestDataGenerator(userBase, dogRepository);
 
             loginDialog = new LoginFormDialog(userBase);
             dogRegistrationDialog = new DogRegistrationFormDialog(userBase);
+            raceCreationDialog = new RaceFormDialog();
 
             setCurrentUser(null);
             showMainStage(stage);
@@ -138,6 +149,7 @@ public class Main extends Application {
             if (res.isPresent() && res.get() == ButtonType.OK)
                 setCurrentUser(null);
         });
+        raceRegButton.setOnAction(e -> showRaceFormDialog());
 
         BorderPane layout = new BorderPane();
         layout.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.DEF_BACKGROUND_COLOR));
@@ -156,6 +168,7 @@ public class Main extends Application {
         stage.setOnCloseRequest(e -> {
             userBase.serialize();
             dogRepository.serialize();
+            raceRepository.serialize();
         });
     }
 
@@ -210,9 +223,12 @@ public class Main extends Application {
 
     TableView<Race> getRacesTable() {
         // todo
-        TableView<Race> table = new TableView<>();
+        TableView<Race> table = new EntityTable<>(observableRacesList,
+                List.of(new Pair<>("Datum", race -> race.getDate().toString()),
+                        new Pair<>("Výherce", race -> race.getWinner().isPresent()
+                                ? race.getWinner().get().name()
+                                : "‹Zatím nikdo›")));
         table.setItems(observableRacesList);
-        updateDogsTable();
 
         return table;
     }
@@ -254,12 +270,9 @@ public class Main extends Application {
         GridPane buttons = new GridPane();
         buttons.add(dogRegButton, 0, 0);
 
-        if (userBase.getCurrentUser() != null
-                && "Admin".equals(userBase.getCurrentUser().getName())) { // todo
-            Button raceRegButton = Styles.getHeaderButton("Přihlásit se k závodu"); // ?
-            raceRegButton.setOnAction(e -> showRaceFormDialog());
-            buttons.add(raceRegButton, 1, 0);
-        }
+        raceRegButton.setVisible(false); // enable on admin log–in
+        buttons.add(raceRegButton, 1, 0);
+
         Styles.setGridPadding(buttons, Styles.PADDING, Styles.PADDING);
 
         header.setCenter(buttons);

@@ -7,12 +7,11 @@ import cz.muni.fi.pb175.regsys.model.User;
 import javafx.scene.control.Alert;
 
 import java.io.IOException;
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 
-public class DogRepository extends Repository<Dog> implements Serializable {
+public class DogRepository extends Repository<Dog> {
     private static final String DOGS_FILENAME = ".dogs.data";
 
     private DogRepository() {

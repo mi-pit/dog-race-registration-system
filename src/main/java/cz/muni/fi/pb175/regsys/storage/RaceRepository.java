@@ -18,6 +18,14 @@ public class RaceRepository extends Repository<Race> {
         super(races);
     }
 
+    public static RaceRepository load() {
+        RaceRepository races = deserialize(RACES_FILENAME, RaceRepository::new);
+        if (races == null)
+            races = new RaceRepository();
+
+        return races;
+    }
+
     public void serialize() {
         try {
             serialize(RACES_FILENAME);

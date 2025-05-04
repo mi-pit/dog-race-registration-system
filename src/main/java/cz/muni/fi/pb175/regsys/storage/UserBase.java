@@ -5,11 +5,10 @@ import cz.muni.fi.pb175.regsys.model.User;
 import javafx.scene.control.Alert;
 
 import java.io.IOException;
-import java.io.Serializable;
 import java.util.Collection;
 import java.util.Optional;
 
-public class UserBase extends Repository<User> implements Serializable {
+public class UserBase extends Repository<User> {
     private static final String USERS_FILENAME = ".users.data";
 
     private User currentUser;

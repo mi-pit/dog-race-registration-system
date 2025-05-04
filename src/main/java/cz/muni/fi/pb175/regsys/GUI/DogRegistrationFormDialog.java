@@ -50,10 +50,10 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
         TextField[] textFields = new TextField[]{nameField, raceField};
         for (TextField inputField : textFields) {
             inputField.textProperty().addListener((obs, old, nevv) ->
-                    updateRegisterButtonState(registerButton, textFields, sizeComboBox, birthDatePicker));
+                    updateRegisterButtonState(registerButton, textFields, sizeComboBox));
         }
         sizeComboBox.valueProperty().addListener((obs, oldVal, newVal) ->
-                updateRegisterButtonState(registerButton, textFields, sizeComboBox, birthDatePicker));
+                updateRegisterButtonState(registerButton, textFields, sizeComboBox));
 
         registerButton.addEventFilter(ActionEvent.ACTION, event -> {
             String name = Styles.getTextFieldString(nameField);
@@ -100,9 +100,8 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
 
     private void updateRegisterButtonState(Node registerButton,
                                            TextField[] textFields,
-                                           ComboBox<?> comboBox,
-                                           DatePicker datePicker) {
-        boolean fieldsFilled = comboBox.getValue() != null && datePicker.getValue() != null;
+                                           ComboBox<?> comboBox) {
+        boolean fieldsFilled = comboBox.getValue() != null;
         for (TextField ctrl : textFields) {
             fieldsFilled = fieldsFilled && !ctrl.getText().isBlank();
         }

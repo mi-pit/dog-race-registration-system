@@ -9,9 +9,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.util.Pair;
 
-import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 
 public abstract class EntityFormDialog<T> extends Dialog<T> {
     protected static final ButtonType cancelButtonType = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -19,7 +19,7 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
     protected final GridPane grid;
     protected int nFields = 0;
 
-    protected Dictionary<String, Pair<Label, Control>> fields; // { ‹field name›: ‹Label›, ‹TextField› }
+    protected Map<String, Pair<Label, Control>> fields; // { ‹field name›: ‹Label›, ‹TextField› }
 
     protected EntityFormDialog(String title, String header, ButtonType[] buttonTypes) {
         fields = new Hashtable<>();

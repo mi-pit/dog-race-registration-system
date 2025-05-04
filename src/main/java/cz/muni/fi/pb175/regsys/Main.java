@@ -1,5 +1,7 @@
 package cz.muni.fi.pb175.regsys;
 
+import cz.muni.fi.pb175.regsys.GUI.DogRegistrationFormDialog;
+import cz.muni.fi.pb175.regsys.GUI.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
 import cz.muni.fi.pb175.regsys.data.TestDataGenerator;
 import cz.muni.fi.pb175.regsys.model.Dog;
@@ -7,32 +9,30 @@ import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.DogRepository;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.event.ActionEvent;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.Optional;
 
 public class Main extends Application {
@@ -40,23 +40,34 @@ public class Main extends Application {
 
     private final Button logOutButton = Styles.getHeaderButton("Odhlášení");
     private final Button logInButton = Styles.getHeaderButton(LOGIN_BUTTON_TEXT);
-
     private final Label currentUserLabel = new Label();
+
+    private final ObservableList<Dog> observableDogsList = FXCollections.observableArrayList();
+    private TableView<Dog> dogTable;
     private UserBase userBase;
     private DogRepository dogRepository;
 
     private TestDataGenerator testDataGenerator; // todo: remove when DB connects
 
     private Dialog<User> loginDialog;
+    private Dialog<Dog> dogRegistrationDialog;
 
     public static void main(String[] args) {
         launch();
     }
 
+    public static void showAlert(Alert.AlertType type, String title, String message) {
+        System.out.printf("Showing alert type=%s, title=%s, message=%s\n", type.name(), title, message);
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(message);
+        alert.showAndWait();
+    }
+
     private void setCurrentUser(User newCurrentUser) {
         userBase.setCurrentUser(newCurrentUser);
         if (userBase.getCurrentUser() != null) {
-            currentUserLabel.setText("'" + userBase.getCurrentUser().getName() + "'");
+            currentUserLabel.setText(userBase.getCurrentUser().getName());
             logOutButton.setDisable(false);
             logInButton.setText("Změnit uživatele");
         } else {
@@ -71,108 +82,17 @@ public class Main extends Application {
         user.ifPresent(this::setCurrentUser);
     }
 
-    private Dialog<User> setupLoginDialog() {
-        Dialog<User> dialog = new Dialog<>();
-        dialog.setTitle("Přihlášení / Registrace");
-        dialog.setHeaderText("Zadejte uživatelské jméno a heslo");
-
-        ButtonType loginButtonType = new ButtonType("Přihlásit", ButtonBar.ButtonData.APPLY);
-        ButtonType registerButtonType = new ButtonType("Registrovat", ButtonBar.ButtonData.APPLY);
-        ButtonType cancelButtonType = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
-        dialog.getDialogPane().getButtonTypes().addAll(loginButtonType, registerButtonType, cancelButtonType);
-
-        GridPane grid = new GridPane();
-        Styles.setGridPadding(grid, Styles.PADDING, Styles.PADDING);
-
-        TextField usernameField = new TextField();
-        usernameField.setPromptText("Jméno");
-        PasswordField passwordField = new PasswordField();
-        passwordField.setPromptText("Heslo");
-
-        grid.add(new Label("Jméno:"), 0, 0);
-        grid.add(usernameField, 1, 0);
-        grid.add(new Label("Heslo:"), 0, 1);
-        grid.add(passwordField, 1, 1);
-
-        Node loginButton = dialog.getDialogPane().lookupButton(loginButtonType);
-        loginButton.setDisable(true);
-        Node registerButton = dialog.getDialogPane().lookupButton(registerButtonType);
-        registerButton.setDisable(true);
-
-        usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
-            boolean isInvalid = newValue.trim().isEmpty();
-            loginButton.setDisable(isInvalid);
-            registerButton.setDisable(isInvalid);
+    private void showDogFormDialog() {
+        if (userBase.getCurrentUser() == null) {
+            showAlert(Alert.AlertType.INFORMATION, "Registrace",
+                    "Pro registraci psa se musíte přihlásit");
+            return;
+        }
+        Optional<Dog> maybeDog = dogRegistrationDialog.showAndWait();
+        maybeDog.ifPresent(d -> {
+            dogRepository.addDog(d);
+            updateDogsTable();
         });
-
-        loginButton.addEventFilter(ActionEvent.ACTION, event -> {
-            String username = Styles.getTextFieldString(usernameField);
-            String password = passwordField.getText();
-
-            if (username.isBlank()) {
-                showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování",
-                        "Nebylo zadáno žádné uživatelské jméno.");
-                event.consume();
-            }
-
-            if (!userBase.hasUser(username)) {
-                showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Uživatel neexistuje.");
-                event.consume(); // Prevents dialog from closing
-                return;
-            }
-
-            User user = userBase.getUserFromName(username);
-            if (!user.verifyPassword(password)) {
-                showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Špatné heslo.");
-                event.consume();
-            }
-        });
-
-        registerButton.addEventFilter(ActionEvent.ACTION, event -> {
-            String username = Styles.getTextFieldString(usernameField);
-            String password = passwordField.getText();
-
-            if (username.isBlank()) {
-                showAlert(Alert.AlertType.WARNING, "Chyba při registraci",
-                        "Nebylo zadáno žádné uživatelské jméno.");
-                event.consume();
-            }
-
-            if (userBase.hasUser(username)) {
-                showAlert(Alert.AlertType.WARNING, "Chyba při registraci", "Uživatel již existuje.");
-                event.consume();
-            }
-
-            userBase.addUser(new User(username, password));
-        });
-
-        dialog.getDialogPane().setContent(grid);
-
-        Platform.runLater(usernameField::requestFocus);
-
-        dialog.setResultConverter(dialogButton -> {
-            // Credentials are valid here, see above
-            try {
-                String username = Styles.getTextFieldString(usernameField);
-                if (dialogButton != cancelButtonType) {
-                    return userBase.getUserFromName(username);
-                }
-                return null;
-            } finally {
-                usernameField.setText("");
-                passwordField.setText("");
-            }
-        });
-
-        return dialog;
-    }
-
-    private void showAlert(Alert.AlertType type, String title, String message) {
-        System.out.printf("Showing alert type=%s, title=%s, message=%s\n", type.name(), title, message);
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(message);
-        alert.showAndWait();
     }
 
     @Override
@@ -182,9 +102,10 @@ public class Main extends Application {
             userBase = UserBase.load();
             dogRepository = DogRepository.load();
 
-            testDataGenerator = new TestDataGenerator(userBase);
+            // testDataGenerator = new TestDataGenerator(userBase, dogRepository);
 
-            loginDialog = setupLoginDialog();
+            loginDialog = new LoginFormDialog(userBase);
+            dogRegistrationDialog = new DogRegistrationFormDialog(userBase);
 
             setCurrentUser(null);
             showMainStage(stage);
@@ -228,8 +149,16 @@ public class Main extends Application {
         });
     }
 
+    private void updateDogsTable() {
+        observableDogsList.setAll(dogRepository.getDogs());
+    }
+
     private TableView<Dog> getDogTable() {
         TableView<Dog> table = new TableView<>();
+        table.setItems(observableDogsList);
+        updateDogsTable();
+
+        table.setColumnResizePolicy(e -> false);
 
         TableColumn<Dog, String> nameColumn = new TableColumn<>("Jméno");
         nameColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().name()));
@@ -237,25 +166,22 @@ public class Main extends Application {
         TableColumn<Dog, String> ownerColumn = new TableColumn<>("Vlastník");
         ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().owner().getName()));
 
-        List<Dog> dogs = testDataGenerator.getDogs(100);
+        TableColumn<Dog, String> birthdateColumn = new TableColumn<>("Věk");
+        birthdateColumn.setCellValueFactory(
+                data -> new SimpleStringProperty(String.valueOf(
+                        Period.between(data.getValue().birthDate(), LocalDate.now()).getYears())));
 
         var cols = table.getColumns();
         cols.add(nameColumn);
         cols.add(ownerColumn);
-
-        table.getItems().addAll(dogs);
+        cols.add(birthdateColumn);
 
         table.setRowFactory(tv -> {
             TableRow<Dog> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
                     Dog selectedDog = row.getItem();
-
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                    alert.setTitle("Dog Information");
-                    alert.setHeaderText(selectedDog.name());
-                    alert.setContentText("Owner: " + selectedDog.owner().getName());
-                    alert.showAndWait();
+                    showAlert(Alert.AlertType.INFORMATION, "Informace", selectedDog.toString());
                 }
             });
             return row;
@@ -276,9 +202,11 @@ public class Main extends Application {
         racesTab.setClosable(false);
         racesTab.setContent(getRacesTable());
 
+        dogTable = getDogTable();
+
         Tab dogsTab = new Tab("Psi");
         dogsTab.setClosable(false);
-        dogsTab.setContent(getDogTable());
+        dogsTab.setContent(dogTable);
 
         TabPane tabPane = new TabPane(dogsTab, racesTab);
         tabPane.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Color.LAVENDER));
@@ -301,7 +229,9 @@ public class Main extends Application {
         header.setRight(loginHeaderGrid);
 
         Button dogRegButton = Styles.getHeaderButton("Zaregistrovat psa");
+        dogRegButton.setOnAction(e -> showDogFormDialog());
         Button raceRegButton = Styles.getHeaderButton("Přihlásit se k závodu"); // ?
+        raceRegButton.setOnAction(e -> showAlert(Alert.AlertType.WARNING, "Tato funkce zatím neexistuje", ""));
 
         GridPane buttons = new GridPane();
         buttons.add(dogRegButton, 0, 0);

@@ -1,0 +1,66 @@
+package cz.muni.fi.pb175.regsys.GUI;
+
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Control;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.util.Pair;
+
+import java.util.Dictionary;
+import java.util.Hashtable;
+import java.util.List;
+
+public abstract class EntityFormDialog<T> extends Dialog<T> {
+    protected final GridPane grid;
+    protected int nFields = 0;
+
+    protected Dictionary<String, Pair<Label, Control>> fields; // { ‹field name›: ‹Label›, ‹TextField› }
+
+    protected EntityFormDialog(String title, String header, ButtonType[] buttonTypes) {
+        fields = new Hashtable<>();
+
+        setTitle(title);
+        setHeaderText(header);
+
+        grid = new GridPane();
+        Styles.setGridPadding(grid, Styles.PADDING, Styles.PADDING);
+        getDialogPane().setContent(grid);
+
+        getDialogPane().getButtonTypes().addAll(buttonTypes);
+    }
+
+    protected void addFields(String... fieldNames) {
+        for (String name : fieldNames) {
+            Label label = new Label(name + ":");
+            grid.add(label, 0, nFields);
+
+            TextField field = new TextField();
+            field.setPromptText(name);
+            grid.add(field, 1, nFields++);
+
+            fields.put(name, new Pair<>(label, field));
+        }
+    }
+
+    protected void addFields(List<Pair<String, Control>> pairs) {
+        for (var pair : pairs) {
+            Label label = new Label(pair.getKey() + ":");
+            grid.add(label, 0, nFields);
+            grid.add(pair.getValue(), 1, nFields++);
+        }
+    }
+
+    protected void addFields(TextField... textFields) {
+        for (TextField field : textFields) {
+            String name = field.getPromptText();
+            Label label = new Label(name + ":");
+            grid.add(label, 0, nFields);
+
+            grid.add(field, 1, nFields++);
+
+            fields.put(name, new Pair<>(label, field));
+        }
+    }
+}

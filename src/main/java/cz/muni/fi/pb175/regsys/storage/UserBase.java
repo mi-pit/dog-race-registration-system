@@ -39,7 +39,7 @@ public class UserBase implements Serializable {
         } catch (IOException | ClassNotFoundException e) {
             System.err.println(e.getMessage());
         } finally {
-            System.out.println("Deserialized");
+            System.out.println("Deserialized [User]");
         }
         return null;
     }
@@ -62,7 +62,7 @@ public class UserBase implements Serializable {
         try (ObjectOutputStream oos =
                      new ObjectOutputStream(new FileOutputStream(USERS_FILENAME))) {
             oos.writeObject(users);
-            System.out.println("Serialized");
+            System.out.println("Serialized [User]");
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }

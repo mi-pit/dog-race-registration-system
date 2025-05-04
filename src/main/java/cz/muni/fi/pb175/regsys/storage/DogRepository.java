@@ -1,6 +1,7 @@
 package cz.muni.fi.pb175.regsys.storage;
 
 import cz.muni.fi.pb175.regsys.model.Dog;
+import cz.muni.fi.pb175.regsys.model.User;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -8,7 +9,9 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -38,7 +41,7 @@ public class DogRepository implements Serializable {
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         } finally {
-            System.out.println("Deserialized");
+            System.out.println("Deserialized [Dog]");
         }
         return null;
     }
@@ -58,7 +61,7 @@ public class DogRepository implements Serializable {
         try (ObjectOutputStream oos =
                      new ObjectOutputStream(new FileOutputStream(DOGS_FILENAME))) {
             oos.writeObject(dogs);
-            System.out.println("Serialized");
+            System.out.println("Serialized [Dog]");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -75,12 +78,17 @@ public class DogRepository implements Serializable {
         this.dogs.add(dog);
     }
 
-    public boolean hasDog(String name) {
-        return dogs.stream().anyMatch(dog -> dog.name().equals(name));
+    public boolean hasDog(String name, User owner) {
+        // fixme
+        return dogs.stream().anyMatch(dog -> dog.name().equals(name) && dog.owner().equals(owner));
     }
 
-    public Dog getDogFromName(String name) {
-        if (!hasDog(name))
+    public List<Dog> getDogs() {
+        return List.copyOf(dogs);
+    }
+
+    public Dog getDog(String name, User owner, LocalDate birthDate) {
+        if (!hasDog(name, owner))
             return null;
 
         Optional<Dog> optDog = dogs.stream().filter(dog -> dog.name().equals(name)).findFirst();

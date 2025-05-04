@@ -1,0 +1,61 @@
+package cz.muni.fi.pb175.regsys.storage;
+
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+public abstract class Repository<T> implements Serializable {
+    protected final Set<T> entities;
+
+    protected Repository() {
+        this(new HashSet<>());
+    }
+
+    protected Repository(Collection<T> entities) {
+        this.entities = new HashSet<>(entities);
+    }
+
+    protected static <T, R extends Repository<T>> R deserialize(String filename, Function<Set<T>, R> factory) {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
+            Set<T> entitySet = (Set<T>) ois.readObject();
+            return factory.apply(entitySet);
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println(e.getMessage());
+        }
+        System.out.println("Deserialized [" + filename + "]");
+        return null;
+    }
+
+    protected void serialize(String filename) throws IOException {
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename));
+        oos.writeObject(entities);
+        System.out.println("Serialized [" + getClass().getSimpleName() + "]");
+    }
+
+    public void addEntity(T entity) {
+        this.entities.add(entity);
+    }
+
+    public List<T> getEntities() {
+        return List.copyOf(entities);
+    }
+
+    public Collection<T> findAll(Predicate<T> matcher) {
+        return entities.stream().filter(matcher).collect(Collectors.toSet());
+    }
+
+    public Optional<T> findOne(Predicate<T> matcher) {
+        return entities.stream().filter(matcher).findAny();
+    }
+}

@@ -29,11 +29,11 @@ public class TestDataGenerator {
         initDogNames();
 
         for (String name : personNames) {
-            userBase.addUser(new User(name, ""));
+            userBase.addEntity(new User(name, ""));
         }
 
         for (String name : dogNames) {
-            dogRepo.addDog(new Dog(name,
+            dogRepo.addEntity(new Dog(name,
                     userBase.getUserFromName(personNames.get(getRandomNumber(0, personNames.size()))),
                     LocalDate.of(
                             getRandomNumber(LocalDate.now().getYear() - 30, LocalDate.now().getYear()),

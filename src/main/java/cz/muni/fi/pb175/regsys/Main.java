@@ -5,15 +5,15 @@ import cz.muni.fi.pb175.regsys.GUI.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
 import cz.muni.fi.pb175.regsys.data.TestDataGenerator;
 import cz.muni.fi.pb175.regsys.model.Dog;
+import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.DogRepository;
+import cz.muni.fi.pb175.regsys.storage.Repository;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
 import javafx.application.Application;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -43,13 +43,17 @@ public class Main extends Application {
     private final Label currentUserLabel = new Label();
 
     private final ObservableList<Dog> observableDogsList = FXCollections.observableArrayList();
+    private final ObservableList<Race> observableRacesList = FXCollections.observableArrayList();
+
     private UserBase userBase;
-    private DogRepository dogRepository;
+    private DogRepository dogRepository; // todo?: make Repository<Dog/...>
+    private Repository<Race> raceRepository;
 
     private TestDataGenerator testDataGenerator; // todo: remove when DB connects
 
     private Dialog<User> loginDialog;
     private Dialog<Dog> dogRegistrationDialog;
+    private Dialog<Race> raceCreationDialog;
 
     public static void main(String[] args) {
         launch();
@@ -89,8 +93,16 @@ public class Main extends Application {
         }
         Optional<Dog> maybeDog = dogRegistrationDialog.showAndWait();
         maybeDog.ifPresent(d -> {
-            dogRepository.addDog(d);
+            dogRepository.addEntity(d);
             updateDogsTable();
+        });
+    }
+
+    private void showRaceFormDialog() {
+        Optional<Race> maybeRace = raceCreationDialog.showAndWait();
+        maybeRace.ifPresent(e -> {
+            raceRepository.addEntity(e);
+            updateRacesTable();
         });
     }
 
@@ -148,7 +160,11 @@ public class Main extends Application {
     }
 
     private void updateDogsTable() {
-        observableDogsList.setAll(dogRepository.getDogs());
+        observableDogsList.setAll(dogRepository.getEntities());
+    }
+
+    private void updateRacesTable() {
+        observableRacesList.setAll(raceRepository.getEntities());
     }
 
     private TableView<Dog> getDogTable() {
@@ -192,11 +208,13 @@ public class Main extends Application {
         return table;
     }
 
-    /* TableView<Race> */ Node getRacesTable() { // todo
-        Label label = new Label("Závod :)");
-        label.setPadding(new Insets(Styles.PADDING));
+    TableView<Race> getRacesTable() {
+        // todo
+        TableView<Race> table = new TableView<>();
+        table.setItems(observableRacesList);
+        updateDogsTable();
 
-        return label;
+        return table;
     }
 
     private TabPane setUpTabs() {
@@ -232,12 +250,16 @@ public class Main extends Application {
 
         Button dogRegButton = Styles.getHeaderButton("Zaregistrovat psa");
         dogRegButton.setOnAction(e -> showDogFormDialog());
-        Button raceRegButton = Styles.getHeaderButton("Přihlásit se k závodu"); // ?
-        raceRegButton.setOnAction(e -> showAlert(Alert.AlertType.WARNING, "Tato funkce zatím neexistuje", ""));
 
         GridPane buttons = new GridPane();
         buttons.add(dogRegButton, 0, 0);
-        buttons.add(raceRegButton, 1, 0);
+
+        if (userBase.getCurrentUser() != null
+                && "Admin".equals(userBase.getCurrentUser().getName())) { // todo
+            Button raceRegButton = Styles.getHeaderButton("Přihlásit se k závodu"); // ?
+            raceRegButton.setOnAction(e -> showRaceFormDialog());
+            buttons.add(raceRegButton, 1, 0);
+        }
         Styles.setGridPadding(buttons, Styles.PADDING, Styles.PADDING);
 
         header.setCenter(buttons);

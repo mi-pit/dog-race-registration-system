@@ -1,5 +1,6 @@
 package cz.muni.fi.pb175.regsys.GUI;
 
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Control;
 import javafx.scene.control.Dialog;
@@ -13,6 +14,8 @@ import java.util.Hashtable;
 import java.util.List;
 
 public abstract class EntityFormDialog<T> extends Dialog<T> {
+    protected static final ButtonType cancelButtonType = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
+
     protected final GridPane grid;
     protected int nFields = 0;
 

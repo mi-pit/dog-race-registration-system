@@ -15,7 +15,6 @@ import javafx.scene.control.TextField;
 public class LoginFormDialog extends EntityFormDialog<User> {
     private static final ButtonType loginButtonType = new ButtonType("Přihlásit", ButtonBar.ButtonData.YES);
     private static final ButtonType registerButtonType = new ButtonType("Registrovat", ButtonBar.ButtonData.YES);
-    private static final ButtonType cancelButtonType = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
 
     public LoginFormDialog(UserBase userBase) {
         super("Přihlášení / Registrace", "Zadejte uživatelské jméno a heslo",
@@ -85,7 +84,7 @@ public class LoginFormDialog extends EntityFormDialog<User> {
                 return;
             }
 
-            userBase.addUser(new User(username, password));
+            userBase.addEntity(new User(username, password));
         });
 
         Platform.runLater(usernameField::requestFocus);

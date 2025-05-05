@@ -1,10 +1,7 @@
 package cz.muni.fi.pb175.regsys.storage;
 
-import cz.muni.fi.pb175.regsys.Main;
 import cz.muni.fi.pb175.regsys.model.User;
-import javafx.scene.control.Alert;
 
-import java.io.IOException;
 import java.util.Collection;
 import java.util.Optional;
 
@@ -26,9 +23,6 @@ public class UserBase extends Repository<User> {
         if (users == null)
             users = new UserBase();
 
-        // FIXME: default admin
-        users.addEntity(new User("Admin", "ADMIN123"));
-
         return users;
     }
 
@@ -36,11 +30,7 @@ public class UserBase extends Repository<User> {
      * Writes to the 'users.data' file and saves the users data
      */
     public void serialize() {
-        try {
-            serialize(USERS_FILENAME);
-        } catch (IOException e) {
-            Main.showAlert(Alert.AlertType.ERROR, "Chyba", "Nastala chyba při ukládání dat uživatelů");
-        }
+        serialize(USERS_FILENAME);
     }
 
     public boolean hasUser(String username) {

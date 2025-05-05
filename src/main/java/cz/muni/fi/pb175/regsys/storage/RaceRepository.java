@@ -1,10 +1,7 @@
 package cz.muni.fi.pb175.regsys.storage;
 
-import cz.muni.fi.pb175.regsys.Main;
 import cz.muni.fi.pb175.regsys.model.Race;
-import javafx.scene.control.Alert;
 
-import java.io.IOException;
 import java.util.Collection;
 
 public class RaceRepository extends Repository<Race> {
@@ -27,10 +24,6 @@ public class RaceRepository extends Repository<Race> {
     }
 
     public void serialize() {
-        try {
-            serialize(RACES_FILENAME);
-        } catch (IOException e) {
-            Main.showAlert(Alert.AlertType.ERROR, "Chyba", "Nastala chyba při ukládání dat o závodech");
-        }
+        serialize(RACES_FILENAME);
     }
 }

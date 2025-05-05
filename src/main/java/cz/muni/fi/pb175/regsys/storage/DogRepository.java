@@ -1,12 +1,9 @@
 package cz.muni.fi.pb175.regsys.storage;
 
-import cz.muni.fi.pb175.regsys.Main;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.DogSize;
 import cz.muni.fi.pb175.regsys.model.User;
-import javafx.scene.control.Alert;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
@@ -34,11 +31,7 @@ public class DogRepository extends Repository<Dog> {
      * Writes to the '.dogs.data' file and saves the dogs data
      */
     public void serialize() {
-        try {
-            serialize(DOGS_FILENAME);
-        } catch (IOException e) {
-            Main.showAlert(Alert.AlertType.ERROR, "Chyba", "Nastala chyba při ukládání dat psů");
-        }
+        serialize(DOGS_FILENAME);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package cz.muni.fi.pb175.regsys.storage;
 
+import cz.muni.fi.pb175.regsys.Main;
+
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -29,18 +31,24 @@ public abstract class Repository<T> implements Serializable {
     protected static <T, R extends Repository<T>> R deserialize(String filename, Function<Set<T>, R> factory) {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
             Set<T> entitySet = (Set<T>) ois.readObject();
+            System.out.println("Deserialized [" + filename + "]");
             return factory.apply(entitySet);
         } catch (IOException | ClassNotFoundException e) {
-            System.err.println(e.getMessage());
+            // e.printStackTrace();
+            Main.showExceptionAlert(e);
+            return null;
         }
-        System.out.println("Deserialized [" + filename + "]");
-        return null;
     }
 
-    protected void serialize(String filename) throws IOException {
-        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename));
-        oos.writeObject(entities);
-        System.out.println("Serialized [" + getClass().getSimpleName() + "]");
+    protected void serialize(String filename) {
+        try {
+            ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename));
+            oos.writeObject(entities);
+            System.out.println("Serialized [" + getClass().getSimpleName() + "]");
+        } catch (IOException e) {
+            e.printStackTrace();
+            Main.showExceptionAlert(e);
+        }
     }
 
     public void addEntity(T entity) {

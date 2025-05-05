@@ -27,6 +27,7 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
@@ -67,8 +68,20 @@ public class Main extends Application {
         launch();
     }
 
+    public static void showExceptionAlert(Exception e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Chyba");
+        alert.setHeaderText("Výjimka v hlavním okně aplikace");
+
+        TextArea textArea = new TextArea(StringUtil.getExceptionStackTrace(e));
+        textArea.setEditable(false);
+        alert.getDialogPane().setContent(textArea);
+        alert.getDialogPane().setPrefWidth(textArea.getPrefWidth());
+        alert.showAndWait();
+    }
+
     public static void showAlert(Alert.AlertType type, String title, String message) {
-        System.out.printf("Showing alert type=%s, title=%s, message=%s\n", type.name(), title, message);
+        System.out.printf("Showing alert type=%s, title='%s', message='%s'\n", type.name(), title, message);
         Alert alert = new Alert(type);
         alert.setTitle(title);
         alert.setHeaderText(message);

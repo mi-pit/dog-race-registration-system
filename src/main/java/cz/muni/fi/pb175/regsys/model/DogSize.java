@@ -6,4 +6,9 @@ public enum DogSize {
     public String displayName() {
         return name().substring(0, 1);
     }
+
+    @Override
+    public String toString() {
+        return displayName();
+    }
 }

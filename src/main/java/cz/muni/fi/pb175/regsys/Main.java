@@ -5,6 +5,7 @@ import cz.muni.fi.pb175.regsys.GUI.EntityTable;
 import cz.muni.fi.pb175.regsys.GUI.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.Util.StringUtil;
 import cz.muni.fi.pb175.regsys.data.TestDataGenerator;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
@@ -39,6 +40,8 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
 import java.util.Optional;
+
+import static cz.muni.fi.pb175.regsys.Util.StringUtil.toStringNullable;
 
 public class Main extends Application {
     private static final User ADMIN_USER = new User("Admin", "ADMIN123"); // fixme
@@ -234,13 +237,14 @@ public class Main extends Application {
         return table;
     }
 
+    // todo: this for dogs table
     TableView<Race> getRacesTable() {
-        // todo
-        TableView<Race> table = new EntityTable<>(observableRacesList,
-                List.of(new Pair<>("Datum", race -> race.getDate().toString()),
-                        new Pair<>("Výherce", race -> race.getWinner().isPresent()
-                                ? race.getWinner().get().name()
-                                : "‹Zatím nikdo›")));
+        EntityTable<Race> table = new EntityTable<>(observableRacesList,
+                List.of(new Pair<>("Název", Race::getName),
+                        new Pair<>("Datum", race -> toStringNullable(race.getDate())),
+                        new Pair<>("Výherce", race ->
+                                toStringNullable(race.getWinner().orElse(null), "Zatím nikdo"))
+                ));
         table.setItems(observableRacesList);
         updateRacesTable();
 

@@ -1,12 +1,11 @@
 package cz.muni.fi.pb175.regsys;
 
-import cz.muni.fi.pb175.regsys.GUI.DogRegistrationFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.EntityTable;
-import cz.muni.fi.pb175.regsys.GUI.LoginFormDialog;
-import cz.muni.fi.pb175.regsys.GUI.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.GUI.forms.DogRegistrationFormDialog;
+import cz.muni.fi.pb175.regsys.GUI.forms.LoginFormDialog;
+import cz.muni.fi.pb175.regsys.GUI.forms.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.Util.StringUtil;
-import cz.muni.fi.pb175.regsys.data.TestDataGenerator;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;
@@ -60,8 +59,6 @@ public class Main extends Application {
     private UserBase userBase;
     private DogRepository dogRepository; // todo?: make Repository<Dog/...>
     private RaceRepository raceRepository;
-
-    private TestDataGenerator testDataGenerator; // todo: remove when DB connects
 
     private Dialog<User> loginDialog;
     private Dialog<Dog> dogRegistrationDialog;
@@ -149,7 +146,7 @@ public class Main extends Application {
             showMainStage(stage);
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Chyba v hlavním okně", e.getMessage());
+            showExceptionAlert(e);
         }
     }
 

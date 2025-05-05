@@ -62,6 +62,4 @@ public class TestDataGenerator {
         personNames.add("Lordiiik12");
         personNames.add("Tlusťoch");
     }
-
-
 }

@@ -21,14 +21,17 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
                 getDialogPane().lookupButton(submitButtonType).setDisable(nevv.isBlank()));
 
         setResultConverter(buttonType -> {
-            if (buttonType == submitButtonType) {
-                for (var pair : fields.values()) {
-                    TextField textField = (TextField) pair.getValue();
-                    textField.setText("");
-                }
+            String name = Styles.getTextFieldString(nameField);
+
+            for (var pair : fields.values()) {
+                TextField textField = (TextField) pair.getValue();
+                textField.setText("");
             }
 
-            return new Race(nameField.getText(), LocalDate.now());
+            if (buttonType == submitButtonType) {
+                return new Race(name, LocalDate.now());
+            }
+            return null;
         });
     }
 }

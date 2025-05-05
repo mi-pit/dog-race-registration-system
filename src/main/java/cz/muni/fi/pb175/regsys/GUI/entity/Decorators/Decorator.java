@@ -24,7 +24,7 @@ public abstract class Decorator {
         this(Stream.of(fields).collect(Collectors.toMap(data -> data[0], data -> data[1])));
     }
 
-    protected void addPairs(Map<String, String> pairs) {
+    private void addPairs(Map<String, String> pairs) {
         for (var pair : pairs.entrySet()) {
             pane.add(new Label(pair.getKey()), 0, gridIncr);
             pane.add(new Label(pair.getValue()), 1, gridIncr);

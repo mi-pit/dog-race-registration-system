@@ -13,6 +13,8 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
+import java.util.Arrays;
+
 public class LoginFormDialog extends EntityFormDialog<User> {
     private static final ButtonType loginButtonType = new ButtonType("Přihlásit", ButtonBar.ButtonData.YES);
     private static final ButtonType registerButtonType = new ButtonType("Registrovat", ButtonBar.ButtonData.YES);
@@ -33,17 +35,11 @@ public class LoginFormDialog extends EntityFormDialog<User> {
 
         TextField usernameField = (TextField) fields.get("Jméno").getValue();
 
-        usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
-            boolean isInvalid = newValue.isBlank();
-            loginButton.setDisable(isInvalid);
-            registerButton.setDisable(isInvalid);
-        });
-
-        passwordField.textProperty().addListener((observable, oldValue, newValue) -> {
-            boolean isInvalid = newValue.isBlank();
-            loginButton.setDisable(isInvalid);
-            registerButton.setDisable(isInvalid);
-        });
+        TextField[] textFields = new TextField[]{usernameField, passwordField};
+        for (TextField inputField : textFields) {
+            inputField.textProperty().addListener((obs, old, nevv) ->
+                    updateRegisterButtonState(new Node[]{registerButton, loginButton}, textFields));
+        }
 
         loginButton.addEventFilter(ActionEvent.ACTION, event -> {
             String username = Styles.getTextFieldString(usernameField);
@@ -103,5 +99,13 @@ public class LoginFormDialog extends EntityFormDialog<User> {
                 passwordField.setText("");
             }
         });
+    }
+
+    private static void updateRegisterButtonState(Node[] buttons,
+                                                  TextField[] textFields) {
+        boolean disable = Arrays.stream(textFields).anyMatch(ctrl -> ctrl.getText().isBlank());
+        for (var button : buttons) {
+            button.setDisable(disable);
+        }
     }
 }

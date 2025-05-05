@@ -99,9 +99,9 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
         });
     }
 
-    private void updateRegisterButtonState(Node registerButton,
-                                           TextField[] textFields,
-                                           ComboBox<?> comboBox) {
+    private static void updateRegisterButtonState(Node registerButton,
+                                                  TextField[] textFields,
+                                                  ComboBox<?> comboBox) {
         boolean fieldsFilled = comboBox.getValue() != null;
         for (TextField ctrl : textFields) {
             fieldsFilled = fieldsFilled && !ctrl.getText().isBlank();

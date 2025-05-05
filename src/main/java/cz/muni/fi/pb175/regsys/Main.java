@@ -206,7 +206,7 @@ public class Main extends Application {
         updateDogsTable();
 
         table.setOnDoubleClick(dog ->
-                new EntityWindow<>("Závod", new DogDecorator(dog)).showAndWait()
+                new EntityWindow("Závod", new DogDecorator(dog)).showAndWait()
         );
 
         return table;
@@ -223,7 +223,7 @@ public class Main extends Application {
         updateRacesTable();
 
         table.setOnDoubleClick(race ->
-                new EntityWindow<>("Závod", new RaceDecorator(race)).showAndWait()
+                new EntityWindow("Závod", new RaceDecorator(race)).showAndWait()
         );
 
         return table;

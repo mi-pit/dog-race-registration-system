@@ -3,7 +3,7 @@ package cz.muni.fi.pb175.regsys.GUI.entity;
 import cz.muni.fi.pb175.regsys.GUI.entity.Decorators.Decorator;
 import javafx.scene.control.Alert;
 
-public class EntityWindow<T> extends Alert {
+public class EntityWindow extends Alert {
     public EntityWindow(String entityName, Decorator decorator) {
         super(AlertType.INFORMATION);
 

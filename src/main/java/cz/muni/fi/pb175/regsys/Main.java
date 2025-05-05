@@ -2,6 +2,8 @@ package cz.muni.fi.pb175.regsys;
 
 import cz.muni.fi.pb175.regsys.GUI.EntityTable;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.GUI.entity.Decorators.RaceDecorator;
+import cz.muni.fi.pb175.regsys.GUI.entity.EntityWindow;
 import cz.muni.fi.pb175.regsys.GUI.forms.DogRegistrationFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.forms.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.forms.RaceFormDialog;
@@ -246,7 +248,9 @@ public class Main extends Application {
         updateRacesTable();
 
         table.setOnDoubleClick(race ->
-                Main.showAlert(Alert.AlertType.INFORMATION, "Informace o závodu", race.toString()));
+                //Main.showAlert(Alert.AlertType.INFORMATION, "Informace o závodu", race.toString())
+                new EntityWindow<>("Závod", new RaceDecorator(race)).showAndWait()
+        );
 
         return table;
     }

@@ -242,6 +242,10 @@ public class Main extends Application {
                                 ? race.getWinner().get().name()
                                 : "‹Zatím nikdo›")));
         table.setItems(observableRacesList);
+        updateRacesTable();
+
+        table.setOnDoubleClick(race ->
+                Main.showAlert(Alert.AlertType.INFORMATION, "Informace o závodu", race.toString()));
 
         return table;
     }

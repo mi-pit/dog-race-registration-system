@@ -2,6 +2,7 @@ package cz.muni.fi.pb175.regsys;
 
 import cz.muni.fi.pb175.regsys.GUI.EntityTable;
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.GUI.entity.Decorators.DogDecorator;
 import cz.muni.fi.pb175.regsys.GUI.entity.Decorators.RaceDecorator;
 import cz.muni.fi.pb175.regsys.GUI.entity.EntityWindow;
 import cz.muni.fi.pb175.regsys.GUI.forms.DogRegistrationFormDialog;
@@ -15,7 +16,6 @@ import cz.muni.fi.pb175.regsys.storage.DogRepository;
 import cz.muni.fi.pb175.regsys.storage.RaceRepository;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
 import javafx.application.Application;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
@@ -26,8 +26,6 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.BorderPane;
@@ -196,48 +194,25 @@ public class Main extends Application {
     }
 
     private TableView<Dog> getDogTable() {
-        TableView<Dog> table = new TableView<>();
-        table.setItems(observableDogsList);
+        EntityTable<Dog> table = new EntityTable<>(observableDogsList,
+                List.of(
+                        new Pair<>("Jméno", Dog::name),
+                        new Pair<>("Vlastník", dog -> dog.owner().getName()),
+                        new Pair<>("Velikost", dog -> dog.size().displayName()),
+                        new Pair<>("Věk", dog -> String.valueOf(
+                                Period.between(dog.birthDate(), LocalDate.now()).getYears()))
+                )
+        );
         updateDogsTable();
 
-        table.setColumnResizePolicy(e -> false);
-
-        TableColumn<Dog, String> nameColumn = new TableColumn<>("Jméno");
-        nameColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().name()));
-
-        TableColumn<Dog, String> ownerColumn = new TableColumn<>("Vlastník");
-        ownerColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().owner().getName()));
-
-        TableColumn<Dog, String> sizeColumn = new TableColumn<>("Velikost");
-        sizeColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().size().displayName()));
-
-        TableColumn<Dog, String> birthdateColumn = new TableColumn<>("Věk");
-        birthdateColumn.setCellValueFactory(
-                data -> new SimpleStringProperty(String.valueOf(
-                        Period.between(data.getValue().birthDate(), LocalDate.now()).getYears())));
-
-        var cols = table.getColumns();
-        cols.add(nameColumn);
-        cols.add(ownerColumn);
-        cols.add(sizeColumn);
-        cols.add(birthdateColumn);
-
-        table.setRowFactory(tv -> {
-            TableRow<Dog> row = new TableRow<>();
-            row.setOnMouseClicked(event -> {
-                if (event.getClickCount() == 2 && !row.isEmpty()) {
-                    Dog selectedDog = row.getItem();
-                    showAlert(Alert.AlertType.INFORMATION, "Informace", selectedDog.toString());
-                }
-            });
-            return row;
-        });
+        table.setOnDoubleClick(dog ->
+                new EntityWindow<>("Závod", new DogDecorator(dog)).showAndWait()
+        );
 
         return table;
     }
 
-    // todo: this for dogs table
-    TableView<Race> getRacesTable() {
+    private TableView<Race> getRacesTable() {
         EntityTable<Race> table = new EntityTable<>(observableRacesList,
                 List.of(new Pair<>("Název", Race::getName),
                         new Pair<>("Datum", race -> toStringNullable(race.getDate())),
@@ -248,7 +223,6 @@ public class Main extends Application {
         updateRacesTable();
 
         table.setOnDoubleClick(race ->
-                //Main.showAlert(Alert.AlertType.INFORMATION, "Informace o závodu", race.toString())
                 new EntityWindow<>("Závod", new RaceDecorator(race)).showAndWait()
         );
 

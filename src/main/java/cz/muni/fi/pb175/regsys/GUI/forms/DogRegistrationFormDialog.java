@@ -5,7 +5,6 @@ import cz.muni.fi.pb175.regsys.Main;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.DogSize;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
-import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -56,7 +55,7 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
         sizeComboBox.valueProperty().addListener((obs, oldVal, newVal) ->
                 updateRegisterButtonState(registerButton, textFields, sizeComboBox));
 
-        registerButton.addEventFilter(ActionEvent.ACTION, event -> {
+        setResultVerifier(new Node[]{registerButton}, event -> {
             String name = Styles.getTextFieldString(nameField);
             String race = Styles.getTextFieldString(raceField);
             DogSize size = sizeComboBox.getValue();
@@ -77,7 +76,6 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
                 event.consume();
             }
         });
-
 
         setResultConverter(dialogButton -> {
             // Fields are valid here, see above

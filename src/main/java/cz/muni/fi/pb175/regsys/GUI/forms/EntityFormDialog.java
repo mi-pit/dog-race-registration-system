@@ -1,6 +1,10 @@
 package cz.muni.fi.pb175.regsys.GUI.forms;
 
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import javafx.event.ActionEvent;
+import javafx.event.Event;
+import javafx.event.EventHandler;
+import javafx.scene.Node;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Control;
@@ -33,6 +37,13 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
         getDialogPane().setContent(grid);
 
         getDialogPane().getButtonTypes().addAll(buttonTypes);
+    }
+
+    // enable/disable 'submit' buttons
+    protected void setResultVerifier(Node[] buttons, EventHandler<? super Event> eventFilter) {
+        for (Node button : buttons) {
+            button.addEventFilter(ActionEvent.ACTION, eventFilter);
+        }
     }
 
     protected void addFields(String... fieldNames) {

@@ -59,6 +59,10 @@ public abstract class Repository<T> implements Serializable {
         return List.copyOf(entities);
     }
 
+    public void removeEntity(Predicate<T> matcher) {
+        entities.removeIf(matcher);
+    }
+
     public Collection<T> findAll(Predicate<T> matcher) {
         return entities.stream().filter(matcher).collect(Collectors.toSet());
     }

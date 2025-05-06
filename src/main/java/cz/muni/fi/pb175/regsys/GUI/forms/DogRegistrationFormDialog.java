@@ -21,15 +21,16 @@ import java.util.stream.Stream;
 
 public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
     private static final ButtonType REGISTER_BUTTON_TYPE =
-            new ButtonType("Registrovat", ButtonBar.ButtonData.YES);
+            new ButtonType("Potvrdit", ButtonBar.ButtonData.YES);
 
     private static final String NAME_FIELD_NAME = "Jméno";
     private static final String RACE_FIELD_NAME = "Rasa";
     private static final String SIZE_FIELD_NAME = "Velikost";
     private static final String BIRTH_FIELD_NAME = "Datum narození";
 
-    public DogRegistrationFormDialog(UserBase users) {
-        super("Přihlášení / Registrace", "Zadejte údaje",
+    private DogRegistrationFormDialog(UserBase users, Dog dog) {
+        super(dog != null ? "Změna údajů" : "Přihlášení / Registrace",
+                "Zadejte údaje",
                 new ButtonType[]{REGISTER_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
 
         final DatePicker birthDatePicker = ControlUtils.getFormDatePicker(BIRTH_FIELD_NAME);
@@ -45,6 +46,13 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
 
         TextField nameField = (TextField) fields.get(NAME_FIELD_NAME).getValue();
         TextField raceField = (TextField) fields.get(RACE_FIELD_NAME).getValue();
+
+        if (dog != null) {
+            nameField.setText(dog.name());
+            raceField.setText(dog.race());
+            birthDatePicker.setValue(dog.birthDate());
+            sizeComboBox.setValue(dog.size());
+        }
 
         List<Property<?>> properties =
                 Stream.of(nameField, raceField)
@@ -75,7 +83,9 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
                 DogSize size = sizeComboBox.getValue();
                 LocalDate birthDate = birthDatePicker.getValue();
 
-                return new Dog(name, users.getCurrentUser(), birthDate, size, race);
+                assert users != null || dog != null;
+                return new Dog(name, users != null ? users.getCurrentUser() : dog.owner(),
+                        birthDate, size, race);
             } finally {
                 ControlUtils.reset(nameField);
                 ControlUtils.reset(raceField);
@@ -83,5 +93,13 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
                 ControlUtils.reset(sizeComboBox);
             }
         });
+    }
+
+    public DogRegistrationFormDialog(Dog dog) {
+        this(null, dog);
+    }
+
+    public DogRegistrationFormDialog(UserBase users) {
+        this(users, null);
     }
 }

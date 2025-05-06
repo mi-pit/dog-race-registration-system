@@ -17,10 +17,14 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
     private static final String DATE_FIELD_NAME = "Datum konání";
     private static final String NAME_FIELD_NAME = "Název";
 
-    private static final ButtonType SUBMIT_BUTTON_TYPE = new ButtonType("Přidat", ButtonBar.ButtonData.YES);
+    private static final ButtonType SUBMIT_BUTTON_TYPE = new ButtonType("Potvrdit", ButtonBar.ButtonData.YES);
 
     public RaceFormDialog() {
-        super("Přidat nový závod", "Zadejte údaje",
+        this(null);
+    }
+
+    public RaceFormDialog(Race race) {
+        super(race == null ? "Přidat nový závod" : "Změnit údaje o závodu", "Zadejte údaje",
                 new ButtonType[]{SUBMIT_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
 
         addFields(NAME_FIELD_NAME);
@@ -28,6 +32,12 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
 
         DatePicker datePicker = ControlUtils.getFormDatePicker(DATE_FIELD_NAME);
         addFields(new Pair<>(DATE_FIELD_NAME, datePicker));
+
+        if (race != null) {
+            nameField.setText(race.getName());
+            datePicker.setValue(race.getDate());
+            // TODO: set winner
+        }
 
         Button submitButton = lookupButton(SUBMIT_BUTTON_TYPE);
         submitButton.setDisable(true);

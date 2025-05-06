@@ -207,9 +207,21 @@ public class Main extends Application {
         );
         updateDogsTable();
 
-        table.setOnDoubleClick(dog ->
-                new EntityWindow("Pes", new DogDecorator(dog)).showAndWait()
-        );
+        table.setOnDoubleClick(clicked -> {
+            if (!clicked.owner().equals(userBase.getCurrentUser())) {
+                new EntityWindow("Pes", new DogDecorator(clicked)).showAndWait();
+                return;
+            }
+
+            Dialog<Dog> dialog = new DogRegistrationFormDialog(clicked);
+            Optional<Dog> maybeDog = dialog.showAndWait();
+            if (maybeDog.isEmpty())
+                return;
+
+            dogRepository.removeEntity(clicked::equals);
+            dogRepository.addEntity(maybeDog.get());
+            updateDogsTable();
+        });
 
         return table;
     }
@@ -224,9 +236,21 @@ public class Main extends Application {
         table.setItems(observableRacesList);
         updateRacesTable();
 
-        table.setOnDoubleClick(race ->
-                new EntityWindow("Závod", new RaceDecorator(race)).showAndWait()
-        );
+        table.setOnDoubleClick(clicked -> {
+            if (userBase.getCurrentUser() == null || !userBase.getCurrentUser().equals(ADMIN_USER)) {
+                new EntityWindow("Závod", new RaceDecorator(clicked)).showAndWait();
+                return;
+            }
+
+            Dialog<Race> dialog = new RaceFormDialog(clicked);
+            Optional<Race> maybeRace = dialog.showAndWait();
+            if (maybeRace.isEmpty())
+                return;
+
+            raceRepository.removeEntity(clicked::equals);
+            raceRepository.addEntity(maybeRace.get());
+            updateRacesTable();
+        });
 
         return table;
     }

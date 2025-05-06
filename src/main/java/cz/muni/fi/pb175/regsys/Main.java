@@ -136,8 +136,6 @@ public class Main extends Application {
             dogRepository = DogRepository.load();
             raceRepository = RaceRepository.load();
 
-            // testDataGenerator = new TestDataGenerator(userBase, dogRepository);
-
             loginDialog = new LoginFormDialog(userBase);
             dogRegistrationDialog = new DogRegistrationFormDialog(userBase);
             raceCreationDialog = new RaceFormDialog();

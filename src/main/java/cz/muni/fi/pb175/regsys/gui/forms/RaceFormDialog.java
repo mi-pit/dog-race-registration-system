@@ -1,6 +1,6 @@
-package cz.muni.fi.pb175.regsys.GUI.forms;
+package cz.muni.fi.pb175.regsys.gui.forms;
 
-import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import javafx.scene.control.Button;

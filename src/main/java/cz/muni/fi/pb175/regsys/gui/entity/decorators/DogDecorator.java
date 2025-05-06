@@ -1,4 +1,4 @@
-package cz.muni.fi.pb175.regsys.GUI.entity.Decorators;
+package cz.muni.fi.pb175.regsys.gui.entity.decorators;
 
 import cz.muni.fi.pb175.regsys.model.Dog;
 

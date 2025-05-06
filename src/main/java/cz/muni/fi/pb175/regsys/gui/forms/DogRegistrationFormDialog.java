@@ -1,6 +1,6 @@
-package cz.muni.fi.pb175.regsys.GUI.forms;
+package cz.muni.fi.pb175.regsys.gui.forms;
 
-import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.DogSize;
 import cz.muni.fi.pb175.regsys.storage.UserBase;

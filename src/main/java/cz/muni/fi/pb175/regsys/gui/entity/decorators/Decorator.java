@@ -1,6 +1,6 @@
-package cz.muni.fi.pb175.regsys.GUI.entity.Decorators;
+package cz.muni.fi.pb175.regsys.gui.entity.decorators;
 
-import cz.muni.fi.pb175.regsys.GUI.Styles;
+import cz.muni.fi.pb175.regsys.gui.Styles;
 import javafx.geometry.HPos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;

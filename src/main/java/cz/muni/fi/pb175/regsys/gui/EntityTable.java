@@ -1,4 +1,4 @@
-package cz.muni.fi.pb175.regsys.GUI;
+package cz.muni.fi.pb175.regsys.gui;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ObservableList;

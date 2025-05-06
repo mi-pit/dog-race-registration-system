@@ -1,13 +1,13 @@
 package cz.muni.fi.pb175.regsys;
 
-import cz.muni.fi.pb175.regsys.GUI.EntityTable;
-import cz.muni.fi.pb175.regsys.GUI.Styles;
-import cz.muni.fi.pb175.regsys.GUI.entity.Decorators.DogDecorator;
-import cz.muni.fi.pb175.regsys.GUI.entity.Decorators.RaceDecorator;
-import cz.muni.fi.pb175.regsys.GUI.entity.EntityWindow;
-import cz.muni.fi.pb175.regsys.GUI.forms.DogRegistrationFormDialog;
-import cz.muni.fi.pb175.regsys.GUI.forms.LoginFormDialog;
-import cz.muni.fi.pb175.regsys.GUI.forms.RaceFormDialog;
+import cz.muni.fi.pb175.regsys.gui.EntityTable;
+import cz.muni.fi.pb175.regsys.gui.Styles;
+import cz.muni.fi.pb175.regsys.gui.entity.EntityWindow;
+import cz.muni.fi.pb175.regsys.gui.entity.decorators.DogDecorator;
+import cz.muni.fi.pb175.regsys.gui.entity.decorators.RaceDecorator;
+import cz.muni.fi.pb175.regsys.gui.forms.DogRegistrationFormDialog;
+import cz.muni.fi.pb175.regsys.gui.forms.LoginFormDialog;
+import cz.muni.fi.pb175.regsys.gui.forms.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;

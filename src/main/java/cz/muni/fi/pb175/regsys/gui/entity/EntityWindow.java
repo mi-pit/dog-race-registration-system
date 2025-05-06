@@ -1,6 +1,6 @@
-package cz.muni.fi.pb175.regsys.GUI.entity;
+package cz.muni.fi.pb175.regsys.gui.entity;
 
-import cz.muni.fi.pb175.regsys.GUI.entity.Decorators.Decorator;
+import cz.muni.fi.pb175.regsys.gui.entity.decorators.Decorator;
 import javafx.scene.control.Alert;
 
 public class EntityWindow extends Alert {

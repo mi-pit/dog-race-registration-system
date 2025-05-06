@@ -1,10 +1,10 @@
-package cz.muni.fi.pb175.regsys.GUI.forms;
+package cz.muni.fi.pb175.regsys.gui.forms;
 
-import cz.muni.fi.pb175.regsys.GUI.Styles;
 import cz.muni.fi.pb175.regsys.Main;
-import cz.muni.fi.pb175.regsys.util.ControlUtils;
+import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
+import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Alert;

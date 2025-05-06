@@ -1,4 +1,4 @@
-package cz.muni.fi.pb175.regsys.GUI;
+package cz.muni.fi.pb175.regsys.gui;
 
 import javafx.geometry.Insets;
 import javafx.scene.Cursor;
@@ -15,8 +15,8 @@ import javafx.scene.paint.Color;
 
 import java.util.Arrays;
 
-import static cz.muni.fi.pb175.regsys.GUI.Styles.StyleGround.BACK;
-import static cz.muni.fi.pb175.regsys.GUI.Styles.StyleGround.FORE;
+import static cz.muni.fi.pb175.regsys.gui.Styles.StyleGround.BACK;
+import static cz.muni.fi.pb175.regsys.gui.Styles.StyleGround.FORE;
 
 /**
  * An abstract class with constants to ensure visual unity in a JavaFX app

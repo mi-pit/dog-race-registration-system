@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.Random;
 
 public class TestDataGenerator {
-    private static final Random rng = new Random();
+    private static final Random RNG = new Random();
 
     private final List<String> personNames = new ArrayList<>();
     private final List<String> dogNames = new ArrayList<>();
@@ -45,7 +45,7 @@ public class TestDataGenerator {
     }
 
     private static int getRandomNumber(int l, int h) {
-        return rng.nextInt(l, h);
+        return RNG.nextInt(l, h);
     }
 
     private void initDogNames() {

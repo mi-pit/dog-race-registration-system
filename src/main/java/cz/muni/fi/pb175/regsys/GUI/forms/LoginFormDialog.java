@@ -2,54 +2,51 @@ package cz.muni.fi.pb175.regsys.GUI.forms;
 
 import cz.muni.fi.pb175.regsys.GUI.Styles;
 import cz.muni.fi.pb175.regsys.Main;
+import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class LoginFormDialog extends EntityFormDialog<User> {
-    private static final ButtonType loginButtonType = new ButtonType("Přihlásit", ButtonBar.ButtonData.YES);
-    private static final ButtonType registerButtonType = new ButtonType("Registrovat", ButtonBar.ButtonData.YES);
+    private static final ButtonType LOGIN_BUTTON_TYPE = new ButtonType("Přihlásit", ButtonBar.ButtonData.YES);
+    private static final ButtonType REGISTER_BUTTON_TYPE = new ButtonType("Registrovat", ButtonBar.ButtonData.YES);
 
     public LoginFormDialog(UserBase userBase) {
         super("Přihlášení / Registrace", "Zadejte uživatelské jméno a heslo",
-                new ButtonType[]{loginButtonType, registerButtonType, cancelButtonType});
+                new ButtonType[]{LOGIN_BUTTON_TYPE, REGISTER_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
 
         addFields("Jméno");
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Heslo");
         addFields(passwordField);
 
-        Node loginButton = getDialogPane().lookupButton(loginButtonType);
+        Button loginButton = (Button) getDialogPane().lookupButton(LOGIN_BUTTON_TYPE);
         loginButton.setDisable(true);
-        Node registerButton = getDialogPane().lookupButton(registerButtonType);
+        Button registerButton = (Button) getDialogPane().lookupButton(REGISTER_BUTTON_TYPE);
         registerButton.setDisable(true);
 
         TextField usernameField = (TextField) fields.get("Jméno").getValue();
 
         TextField[] textFields = new TextField[]{usernameField, passwordField};
-        for (TextField inputField : textFields) {
-            inputField.textProperty().addListener((obs, old, nevv) ->
-                    updateRegisterButtonState(new Node[]{registerButton, loginButton}, textFields));
-        }
+        setButtonEnabling(List.of(registerButton, loginButton),
+                Arrays.stream(textFields).map(TextInputControl::textProperty).collect(Collectors.toUnmodifiableList()),
+                () -> Arrays.stream(textFields).noneMatch(f -> f.getText().isBlank()));
 
         loginButton.addEventFilter(ActionEvent.ACTION, event -> {
             String username = Styles.getTextFieldString(usernameField);
             String password = passwordField.getText();
-
-            if (username.isBlank()) {
-                Main.showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování",
-                        "Nebylo zadáno žádné uživatelské jméno.");
-                event.consume();
-            }
 
             if (!userBase.hasUser(username)) {
                 Main.showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Uživatel neexistuje.");
@@ -68,13 +65,6 @@ public class LoginFormDialog extends EntityFormDialog<User> {
             String username = Styles.getTextFieldString(usernameField);
             String password = passwordField.getText();
 
-            if (username.isBlank() || password.isBlank()) {
-                Main.showAlert(Alert.AlertType.WARNING, "Chyba při registraci",
-                        "Nebylo zadáno žádné uživatelské jméno nebo heslo.");
-                event.consume();
-                return;
-            }
-
             if (userBase.hasUser(username)) {
                 Main.showAlert(Alert.AlertType.WARNING, "Chyba při registraci", "Uživatel již existuje.");
                 event.consume();
@@ -89,23 +79,14 @@ public class LoginFormDialog extends EntityFormDialog<User> {
         setResultConverter(dialogButton -> {
             // Credentials are valid here, see above
             try {
+                if (dialogButton == CANCEL_BUTTON_TYPE)
+                    return null;
                 String username = Styles.getTextFieldString(usernameField);
-                if (dialogButton != cancelButtonType) {
-                    return userBase.getUserFromName(username);
-                }
-                return null;
+                return userBase.getUserFromName(username);
             } finally {
-                usernameField.setText("");
-                passwordField.setText("");
+                ControlUtils.reset(usernameField);
+                ControlUtils.reset(passwordField);
             }
         });
-    }
-
-    private static void updateRegisterButtonState(Node[] buttons,
-                                                  TextField[] textFields) {
-        boolean disable = Arrays.stream(textFields).anyMatch(ctrl -> ctrl.getText().isBlank());
-        for (var button : buttons) {
-            button.setDisable(disable);
-        }
     }
 }

@@ -1,10 +1,9 @@
 package cz.muni.fi.pb175.regsys.GUI.forms;
 
 import cz.muni.fi.pb175.regsys.GUI.Styles;
-import javafx.event.ActionEvent;
-import javafx.event.Event;
-import javafx.event.EventHandler;
-import javafx.scene.Node;
+import cz.muni.fi.pb175.regsys.util.ControlUtils;
+import javafx.beans.property.Property;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Control;
@@ -14,22 +13,18 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.util.Pair;
 
+import java.util.Collection;
 import java.util.Hashtable;
-import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public abstract class EntityFormDialog<T> extends Dialog<T> {
-    protected static final ButtonType cancelButtonType = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
+    protected static final ButtonType CANCEL_BUTTON_TYPE = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
 
     protected final Map<String, Pair<Label, Control>> fields; // { ‹field name›: (‹Label›, ‹TextField›) }
 
     protected final GridPane grid;
     protected int nFields = 0;
-
-    /* private Predicate<? super Event> resultVerifier;
-     * private Node[] buttons;
-     * e -> { ... return bool; }
-     * read rv; enable/disable buttons accordingly */
 
     protected EntityFormDialog(String title, String header, ButtonType[] buttonTypes) {
         fields = new Hashtable<>();
@@ -49,10 +44,16 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
      *
      * @param buttons Nodes to be enabled/disabled
      */
-    protected void setResultVerifier(Node[] buttons, EventHandler<? super Event> resultVerifier) {
-        for (Node button : buttons) {
-            button.addEventFilter(ActionEvent.ACTION, resultVerifier);
+    protected void setButtonEnabling(Collection<Button> buttons, Collection<Property<?>> properties,
+                                     Supplier<Boolean> resultVerifier) {
+        for (Property<?> prop : properties) {
+            prop.addListener((a, b, c) ->
+                    ControlUtils.setAllButtonsDisable(buttons, !resultVerifier.get()));
         }
+    }
+
+    protected Button lookupButton(ButtonType type) {
+        return (Button) getDialogPane().lookupButton(type);
     }
 
     /**
@@ -73,7 +74,8 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
         }
     }
 
-    protected void addFields(List<Pair<String, Control>> pairs) {
+    @SafeVarargs
+    protected final void addFields(Pair<String, Control>... pairs) {
         for (var pair : pairs) {
             Label label = new Label(pair.getKey() + ":");
             grid.add(label, 0, nFields);

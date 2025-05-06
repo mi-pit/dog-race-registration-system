@@ -1,4 +1,4 @@
-package cz.muni.fi.pb175.regsys.Util;
+package cz.muni.fi.pb175.regsys.util;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;

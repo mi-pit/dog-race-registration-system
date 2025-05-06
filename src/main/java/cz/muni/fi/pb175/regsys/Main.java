@@ -8,13 +8,13 @@ import cz.muni.fi.pb175.regsys.GUI.entity.EntityWindow;
 import cz.muni.fi.pb175.regsys.GUI.forms.DogRegistrationFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.forms.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.GUI.forms.RaceFormDialog;
-import cz.muni.fi.pb175.regsys.Util.StringUtil;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.DogRepository;
 import cz.muni.fi.pb175.regsys.storage.RaceRepository;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
+import cz.muni.fi.pb175.regsys.util.StringUtil;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -40,7 +40,7 @@ import java.time.Period;
 import java.util.List;
 import java.util.Optional;
 
-import static cz.muni.fi.pb175.regsys.Util.StringUtil.toStringNullable;
+import static cz.muni.fi.pb175.regsys.util.StringUtil.toStringNullable;
 
 public class Main extends Application {
     private static final User ADMIN_USER = new User("Admin", "ADMIN123"); // fixme

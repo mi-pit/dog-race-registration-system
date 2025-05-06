@@ -1,11 +1,9 @@
 package cz.muni.fi.pb175.regsys.GUI.forms;
 
 import cz.muni.fi.pb175.regsys.GUI.Styles;
-import cz.muni.fi.pb175.regsys.Main;
-import cz.muni.fi.pb175.regsys.Util.ControlUtils;
 import cz.muni.fi.pb175.regsys.model.Race;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
+import cz.muni.fi.pb175.regsys.util.ControlUtils;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
@@ -16,60 +14,43 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class RaceFormDialog extends EntityFormDialog<Race> {
-    private static final ButtonType submitButtonType = new ButtonType("Přidat", ButtonBar.ButtonData.YES);
+    private static final String DATE_FIELD_NAME = "Datum konání";
+    private static final String NAME_FIELD_NAME = "Název";
+
+    private static final ButtonType SUBMIT_BUTTON_TYPE = new ButtonType("Přidat", ButtonBar.ButtonData.YES);
 
     public RaceFormDialog() {
         super("Přidat nový závod", "Zadejte údaje",
-                new ButtonType[]{submitButtonType, cancelButtonType});
+                new ButtonType[]{SUBMIT_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
 
-        addFields("Název");
-        final TextField nameField = (TextField) fields.get("Název").getValue();
+        addFields(NAME_FIELD_NAME);
+        final TextField nameField = (TextField) fields.get(NAME_FIELD_NAME).getValue();
 
-        final String datePickerTitle = "Datum konání";
-        DatePicker datePicker = new DatePicker();
-        datePicker.setPromptText(datePickerTitle); // todo: this for other forms
-        datePicker.setEditable(false);
-        addFields(List.of(new Pair<>(datePickerTitle, datePicker)));
+        DatePicker datePicker = ControlUtils.getFormDatePicker(DATE_FIELD_NAME);
+        addFields(new Pair<>(DATE_FIELD_NAME, datePicker));
 
-        Node submitButton = getDialogPane().lookupButton(submitButtonType);
+        Button submitButton = lookupButton(SUBMIT_BUTTON_TYPE);
         submitButton.setDisable(true);
-        nameField.textProperty().addListener((a, b, c) ->
-                updateButtonState(submitButton, nameField, datePicker));
-        datePicker.valueProperty().addListener((a, b, c) ->
-                updateButtonState(submitButton, nameField, datePicker));
+        setButtonEnabling(List.of(submitButton),
+                List.of(nameField.textProperty(), datePicker.valueProperty()),
+                () -> {
+                    String name = nameField.getText();
+                    LocalDate date = datePicker.getValue();
 
-        setResultVerifier(new Node[]{submitButton}, event -> {
-            String name = Styles.getTextFieldString(nameField);
-            LocalDate date = datePicker.getValue();
-
-            if (date.isAfter(LocalDate.now()) || name.isBlank()) {
-                Main.showAlert(Alert.AlertType.WARNING, "Chyba při přidávání závodu",
-                        "Nevalidní údaje.");
-                event.consume();
-            }
-        });
+                    return date != null && LocalDate.now().isAfter(date) && !name.isBlank();
+                });
 
         setResultConverter(buttonType -> {
             try {
-                String name = Styles.getTextFieldString(nameField);
-                LocalDate date = datePicker.getValue();
+                if (buttonType == CANCEL_BUTTON_TYPE)
+                    return null;
 
-                if (buttonType == submitButtonType) {
-                    return new Race(name, date);
-                }
-                return null;
+                String name = Styles.getTextFieldString(nameField);
+                return new Race(name, datePicker.getValue());
             } finally {
                 ControlUtils.reset(nameField);
                 ControlUtils.reset(datePicker);
             }
         });
-    }
-
-    private static void updateButtonState(Node submitButton,
-                                          TextField textField,
-                                          DatePicker picker) {
-        submitButton.setDisable(picker.getValue() == null
-                || LocalDate.now().isBefore(picker.getValue())
-                || textField.getText().isBlank());
     }
 }

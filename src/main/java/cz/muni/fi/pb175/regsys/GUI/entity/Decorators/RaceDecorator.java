@@ -4,7 +4,7 @@ import cz.muni.fi.pb175.regsys.model.Race;
 
 import java.time.format.DateTimeFormatter;
 
-import static cz.muni.fi.pb175.regsys.Util.StringUtil.toStringNullable;
+import static cz.muni.fi.pb175.regsys.util.StringUtil.toStringNullable;
 
 public class RaceDecorator extends Decorator {
     public RaceDecorator(Race race) {

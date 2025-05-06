@@ -47,4 +47,21 @@ public class Race implements Serializable {
                 ", winner=" + winner +
                 '}';
     }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object)
+            return true;
+        if (object == null || getClass() != object.getClass())
+            return false;
+        Race race = (Race) object;
+        return Objects.equals(getName(), race.getName())
+                && Objects.equals(getDate(), race.getDate())
+                && Objects.equals(getWinner(), race.getWinner());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getName(), getDate(), getWinner());
+    }
 }

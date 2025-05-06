@@ -14,4 +14,23 @@ public record Dog(String name, User owner, LocalDate birthDate,
         this.size = Objects.requireNonNull(size, "Size must not be null");
         this.race = Objects.requireNonNull(race);
     }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object)
+            return true;
+        if (object == null || getClass() != object.getClass())
+            return false;
+        Dog dog = (Dog) object;
+        return Objects.equals(name, dog.name)
+                && Objects.equals(owner, dog.owner)
+                && Objects.equals(birthDate, dog.birthDate)
+                && size == dog.size
+                && Objects.equals(race, dog.race);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, owner, birthDate, size, race);
+    }
 }

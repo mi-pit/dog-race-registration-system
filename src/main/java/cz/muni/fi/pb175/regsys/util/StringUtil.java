@@ -7,10 +7,7 @@ public final class StringUtil {
     public static final String NULL_OBJECT_STRING = "null";
 
     public static String toStringNullable(Object object) {
-        if (object == null)
-            return NULL_OBJECT_STRING;
-
-        return object.toString();
+        return toStringNullable(object, NULL_OBJECT_STRING);
     }
 
     public static String toStringNullable(Object object, String def) {

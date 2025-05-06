@@ -1,9 +1,13 @@
 package cz.muni.fi.pb175.regsys.GUI.entity.Decorators;
 
 import cz.muni.fi.pb175.regsys.GUI.Styles;
+import javafx.geometry.HPos;
 import javafx.scene.control.Label;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -17,6 +21,12 @@ public abstract class Decorator {
         this.pane = new GridPane();
         Styles.setGridPadding(pane, Styles.PADDING, Styles.PADDING);
 
+        ColumnConstraints col1 = new ColumnConstraints();
+        col1.setHalignment(HPos.RIGHT);     // Align labels to the right
+        col1.setMinWidth(100);              // Or use setPrefWidth()
+
+        pane.getColumnConstraints().add(col1);
+
         addPairs(fields);
     }
 
@@ -26,8 +36,14 @@ public abstract class Decorator {
 
     private void addPairs(Map<String, String> pairs) {
         for (var pair : pairs.entrySet()) {
-            pane.add(new Label(pair.getKey()), 0, gridIncr);
-            pane.add(new Label(pair.getValue()), 1, gridIncr);
+            Label keyLabel = new Label(pair.getKey() + ":");
+            keyLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+
+            Label valueLabel = new Label(pair.getValue());
+            valueLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
+
+            pane.add(keyLabel, 0, gridIncr);
+            pane.add(valueLabel, 1, gridIncr);
 
             gridIncr++;
         }

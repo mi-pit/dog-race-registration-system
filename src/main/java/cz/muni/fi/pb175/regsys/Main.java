@@ -131,7 +131,6 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) {
         try {
-            setUserAgentStylesheet(STYLESHEET_MODENA);
             userBase = UserBase.load();
             dogRepository = DogRepository.load();
             raceRepository = RaceRepository.load();

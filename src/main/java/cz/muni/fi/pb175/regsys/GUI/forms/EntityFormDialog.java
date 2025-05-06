@@ -21,10 +21,15 @@ import java.util.Map;
 public abstract class EntityFormDialog<T> extends Dialog<T> {
     protected static final ButtonType cancelButtonType = new ButtonType("Zrušit", ButtonBar.ButtonData.CANCEL_CLOSE);
 
+    protected final Map<String, Pair<Label, Control>> fields; // { ‹field name›: (‹Label›, ‹TextField›) }
+
     protected final GridPane grid;
     protected int nFields = 0;
 
-    protected Map<String, Pair<Label, Control>> fields; // { ‹field name›: ‹Label›, ‹TextField› }
+    /* private Predicate<? super Event> resultVerifier;
+     * private Node[] buttons;
+     * e -> { ... return bool; }
+     * read rv; enable/disable buttons accordingly */
 
     protected EntityFormDialog(String title, String header, ButtonType[] buttonTypes) {
         fields = new Hashtable<>();
@@ -39,13 +44,22 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
         getDialogPane().getButtonTypes().addAll(buttonTypes);
     }
 
-    // enable/disable 'submit' buttons
-    protected void setResultVerifier(Node[] buttons, EventHandler<? super Event> eventFilter) {
+    /**
+     * Enable/disable Nodes in {@code buttons} based on {@code resultVerifier}
+     *
+     * @param buttons Nodes to be enabled/disabled
+     */
+    protected void setResultVerifier(Node[] buttons, EventHandler<? super Event> resultVerifier) {
         for (Node button : buttons) {
-            button.addEventFilter(ActionEvent.ACTION, eventFilter);
+            button.addEventFilter(ActionEvent.ACTION, resultVerifier);
         }
     }
 
+    /**
+     * Adds ({@link Label}, {@link TextField}) pair to the grid
+     *
+     * @param fieldNames Text of the labels and prompts
+     */
     protected void addFields(String... fieldNames) {
         for (String name : fieldNames) {
             Label label = new Label(name + ":");

@@ -8,6 +8,7 @@ public class EntityWindow extends Alert {
         super(AlertType.INFORMATION);
 
         setTitle(entityName);
+        setHeaderText(entityName);
         getDialogPane().setContent(decorator.getDecoratedWindow());
     }
 }

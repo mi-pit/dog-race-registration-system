@@ -39,7 +39,8 @@ public class TestDataGenerator {
                             getRandomNumber(LocalDate.now().getYear() - 30, LocalDate.now().getYear()),
                             getRandomNumber(1, 13),
                             getRandomNumber(1, 29)),
-                    DogSize.values()[getRandomNumber(0, DogSize.values().length)]));
+                    DogSize.values()[getRandomNumber(0, DogSize.values().length)],
+                    "Čerňoch"));
         }
     }
 

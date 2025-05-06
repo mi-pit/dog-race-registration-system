@@ -10,7 +10,8 @@ public class DogDecorator extends Decorator {
                 {"Jméno", dog.name()},
                 {"Vlastník", dog.owner().getName()},
                 {"Datum narození", dog.birthDate().format(DateTimeFormatter.ISO_DATE)},
-                {"Velikost", dog.size().displayName()}
+                {"Velikost", dog.size().displayName()},
+                {"Rasa", dog.race()}
         });
     }
 }

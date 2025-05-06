@@ -171,6 +171,7 @@ public class Main extends Application {
         layout.setTop(header);
 
         TabPane tabPane = setUpTabs();
+        // TODO: move "Add Dog/Race" buttons here somewhere (center)
         layout.setCenter(tabPane);
 
         Scene scene = new Scene(layout, 1100, 800);
@@ -199,6 +200,7 @@ public class Main extends Application {
                         new Pair<>("Jméno", Dog::name),
                         new Pair<>("Vlastník", dog -> dog.owner().getName()),
                         new Pair<>("Velikost", dog -> dog.size().displayName()),
+                        new Pair<>("Rasa", Dog::race),
                         new Pair<>("Věk", dog -> String.valueOf(
                                 Period.between(dog.birthDate(), LocalDate.now()).getYears()))
                 )
@@ -206,7 +208,7 @@ public class Main extends Application {
         updateDogsTable();
 
         table.setOnDoubleClick(dog ->
-                new EntityWindow("Závod", new DogDecorator(dog)).showAndWait()
+                new EntityWindow("Pes", new DogDecorator(dog)).showAndWait()
         );
 
         return table;
@@ -230,15 +232,13 @@ public class Main extends Application {
     }
 
     private TabPane setUpTabs() {
+        Tab dogsTab = new Tab("Psi");
+        dogsTab.setClosable(false);
+        dogsTab.setContent(getDogTable());
+
         Tab racesTab = new Tab("Závody");
         racesTab.setClosable(false);
         racesTab.setContent(getRacesTable());
-
-        TableView<Dog> dogTable = getDogTable();
-
-        Tab dogsTab = new Tab("Psi");
-        dogsTab.setClosable(false);
-        dogsTab.setContent(dogTable);
 
         TabPane tabPane = new TabPane(dogsTab, racesTab);
         tabPane.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Color.LAVENDER));

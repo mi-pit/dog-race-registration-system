@@ -17,6 +17,7 @@ import javafx.scene.control.TextInputControl;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class LoginFormDialog extends EntityFormDialog<User> {
@@ -54,8 +55,9 @@ public class LoginFormDialog extends EntityFormDialog<User> {
                 return;
             }
 
-            User user = userBase.getUserFromName(username);
-            if (!user.verifyPassword(password)) {
+            Optional<User> maybeUser = userBase.getUserFromName(username);
+            assert maybeUser.isPresent();
+            if (!maybeUser.get().verifyPassword(password)) {
                 Main.showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Špatné heslo.");
                 event.consume();
             }
@@ -81,8 +83,9 @@ public class LoginFormDialog extends EntityFormDialog<User> {
             try {
                 if (dialogButton == CANCEL_BUTTON_TYPE)
                     return null;
+
                 String username = Styles.getTextFieldString(usernameField);
-                return userBase.getUserFromName(username);
+                return userBase.getUserFromName(username).orElse(null);
             } finally {
                 ControlUtils.reset(usernameField);
                 ControlUtils.reset(passwordField);

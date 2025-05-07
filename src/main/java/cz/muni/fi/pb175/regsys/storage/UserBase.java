@@ -34,16 +34,11 @@ public class UserBase extends Repository<User> {
     }
 
     public boolean hasUser(String username) {
-        return entities.stream().anyMatch(user -> user.getName().equals(username));
+        return super.findOne(u -> u.getName().equals(username)).isPresent();
     }
 
-    public User getUserFromName(String name) {
-        if (!hasUser(name))
-            return null;
-
-        Optional<User> opt = findOne(u -> u.getName().equals(name));
-        assert opt.isPresent();
-        return opt.get();
+    public Optional<User> getUserFromName(String name) {
+        return super.findOne(u -> u.getName().equals(name));
     }
 
     public User getCurrentUser() {

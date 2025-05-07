@@ -34,6 +34,8 @@ abstract public class Styles {
     public static final Border INSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0);
     public static final Border OUTSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0, new BorderWidths(2));
 
+    public static final int IMAGE_SIZE = 30;
+
     public static String getTextFieldString(TextField t) {
         return t.getText().strip();
     }

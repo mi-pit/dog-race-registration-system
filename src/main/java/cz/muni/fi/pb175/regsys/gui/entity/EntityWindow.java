@@ -5,23 +5,30 @@ import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
+import static cz.muni.fi.pb175.regsys.gui.Styles.IMAGE_SIZE;
+
 public class EntityWindow extends Alert {
     private static final String DOG_IMAGE_URL = "dog-paw.png";
-    private static final Image DOG_IMAGE = new Image(DOG_IMAGE_URL, 30, 30, true, true);
-    private static final ImageView DOG_IMAGE_VIEW = new ImageView(DOG_IMAGE);
+    private static final ImageView DOG_IMAGE_VIEW = getImageView(DOG_IMAGE_URL);
 
-/*    private static final String RACE_IMAGE_URL = "race.png";
-    private static final Image RACE_IMAGE = new Image(RACE_IMAGE_URL, 30, 30, true, true);
-    private static final ImageView RACE_IMAGE_VIEW = new ImageView(RACE_IMAGE); */
+    private static final String RACE_IMAGE_URL = "race.png";
+    private static final ImageView RACE_IMAGE_VIEW = getImageView(RACE_IMAGE_URL);
 
-    public EntityWindow(String entityName, Decorator decorator) {
+    public EntityWindow(String entityName, Decorator decorator, Entity entity) {
         super(AlertType.INFORMATION);
 
         setTitle(entityName);
 
-        setHeaderText(entityName);
-        setGraphic(DOG_IMAGE_VIEW);
+        setHeaderText(null);
+        setGraphic(entity == Entity.DOG ? DOG_IMAGE_VIEW : RACE_IMAGE_VIEW);
 
         getDialogPane().setContent(decorator.getDecoratedWindow());
     }
+
+    private static ImageView getImageView(String url) {
+        Image img = new Image(url, IMAGE_SIZE, IMAGE_SIZE, true, true);
+        return new ImageView(img);
+    }
+
+    public enum Entity {DOG, RACE}
 }

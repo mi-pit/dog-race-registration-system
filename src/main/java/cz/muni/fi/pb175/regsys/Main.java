@@ -206,7 +206,7 @@ public class Main extends Application {
 
         table.setOnDoubleClick(clicked -> {
             if (!clicked.owner().equals(userBase.getCurrentUser())) {
-                new EntityWindow("Pes", new DogDecorator(clicked)).showAndWait();
+                new EntityWindow("Pes", new DogDecorator(clicked), EntityWindow.Entity.DOG).showAndWait();
                 return;
             }
 
@@ -235,7 +235,8 @@ public class Main extends Application {
 
         table.setOnDoubleClick(clicked -> {
             if (userBase.getCurrentUser() == null || !userBase.getCurrentUser().equals(ADMIN_USER)) {
-                new EntityWindow("Závod", new RaceDecorator(clicked)).showAndWait();
+                new EntityWindow("Závod", new RaceDecorator(clicked), EntityWindow.Entity.RACE)
+                        .showAndWait();
                 return;
             }
 

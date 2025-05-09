@@ -4,7 +4,7 @@ import cz.muni.fi.pb175.regsys.model.Dog;
 
 import java.util.Collection;
 
-public class DogRepository extends Repository<Dog> {
+public class DogRepository extends EntityRepository<Dog> {
     private static final String DOGS_FILENAME = ".dogs.data";
 
     private DogRepository() {

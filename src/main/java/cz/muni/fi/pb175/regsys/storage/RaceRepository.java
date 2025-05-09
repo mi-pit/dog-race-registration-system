@@ -4,7 +4,7 @@ import cz.muni.fi.pb175.regsys.model.Race;
 
 import java.util.Collection;
 
-public class RaceRepository extends Repository<Race> {
+public class RaceRepository extends EntityRepository<Race> {
     private static final String RACES_FILENAME = ".races.data";
 
     private RaceRepository() {

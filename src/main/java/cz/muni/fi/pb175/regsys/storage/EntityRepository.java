@@ -17,18 +17,18 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-public abstract class Repository<T> implements Serializable {
+public abstract class EntityRepository<T> implements Serializable {
     protected final Set<T> entities;
 
-    protected Repository() {
+    protected EntityRepository() {
         this(new HashSet<>());
     }
 
-    protected Repository(Collection<T> entities) {
+    protected EntityRepository(Collection<T> entities) {
         this.entities = new HashSet<>(entities);
     }
 
-    protected static <T, R extends Repository<T>> R deserialize(String filename, Function<Set<T>, R> factory) {
+    protected static <T, R extends EntityRepository<T>> R deserialize(String filename, Function<Set<T>, R> factory) {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
             Set<T> entitySet = (Set<T>) ois.readObject();
             System.out.println("Deserialized [" + filename + "]");

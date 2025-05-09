@@ -51,16 +51,11 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
                 });
 
         setResultConverter(buttonType -> {
-            try {
-                if (buttonType == CANCEL_BUTTON_TYPE)
-                    return null;
+            if (buttonType == CANCEL_BUTTON_TYPE)
+                return null;
 
-                String name = Styles.getTextFieldString(nameField);
-                return new Race(name, datePicker.getValue());
-            } finally {
-                ControlUtils.reset(nameField);
-                ControlUtils.reset(datePicker);
-            }
+            String name = Styles.getTextFieldString(nameField);
+            return new Race(name, datePicker.getValue());
         });
     }
 }

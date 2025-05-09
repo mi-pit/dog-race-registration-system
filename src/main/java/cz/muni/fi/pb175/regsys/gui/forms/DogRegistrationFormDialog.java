@@ -74,24 +74,17 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
 
         setResultConverter(dialogButton -> {
             // Fields are valid here, see above
-            try {
-                if (dialogButton == CANCEL_BUTTON_TYPE)
-                    return null;
+            if (dialogButton == CANCEL_BUTTON_TYPE)
+                return null;
 
-                String name = Styles.getTextFieldString(nameField);
-                String race = Styles.getTextFieldString(raceField);
-                DogSize size = sizeComboBox.getValue();
-                LocalDate birthDate = birthDatePicker.getValue();
+            String name = Styles.getTextFieldString(nameField);
+            String race = Styles.getTextFieldString(raceField);
+            DogSize size = sizeComboBox.getValue();
+            LocalDate birthDate = birthDatePicker.getValue();
 
-                assert users != null || dog != null;
-                return new Dog(name, users != null ? users.getCurrentUser() : dog.owner(),
-                        birthDate, size, race);
-            } finally {
-                ControlUtils.reset(nameField);
-                ControlUtils.reset(raceField);
-                ControlUtils.reset(birthDatePicker);
-                ControlUtils.reset(sizeComboBox);
-            }
+            assert users != null || dog != null;
+            return new Dog(name, users != null ? users.getCurrentUser() : dog.owner(),
+                    birthDate, size, race);
         });
     }
 

@@ -4,7 +4,6 @@ import cz.muni.fi.pb175.regsys.Main;
 import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
-import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Alert;
@@ -80,16 +79,11 @@ public class LoginFormDialog extends EntityFormDialog<User> {
 
         setResultConverter(dialogButton -> {
             // Credentials are valid here, see above
-            try {
-                if (dialogButton == CANCEL_BUTTON_TYPE)
-                    return null;
+            if (dialogButton == CANCEL_BUTTON_TYPE)
+                return null;
 
-                String username = Styles.getTextFieldString(usernameField);
-                return userBase.getUserFromName(username).orElse(null);
-            } finally {
-                ControlUtils.reset(usernameField);
-                ControlUtils.reset(passwordField);
-            }
+            String username = Styles.getTextFieldString(usernameField);
+            return userBase.getUserFromName(username).orElse(null);
         });
     }
 }

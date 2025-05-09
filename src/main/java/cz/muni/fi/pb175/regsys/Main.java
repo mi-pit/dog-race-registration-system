@@ -63,13 +63,8 @@ public class Main extends Application {
     private final ObservableList<Race> observableRacesList = FXCollections.observableArrayList();
 
     private UserBase userBase;
-    private DogRepository dogRepository; // todo?: make Repository<Dog/...>
+    private DogRepository dogRepository; // todo?: make EntityRepository<Dog/...>
     private RaceRepository raceRepository;
-
-    private Dialog<User> loginDialog;
-    private Dialog<Dog> dogRegistrationDialog;
-    private Dialog<Race> raceCreationDialog;
-    private Dialog<User> userManagementDialog;
 
     public static void main(String[] args) {
         launch();
@@ -111,8 +106,7 @@ public class Main extends Application {
     }
 
     private void showLoginDialog() {
-        Optional<User> user = loginDialog.showAndWait();
-        user.ifPresent(this::setCurrentUser);
+        new LoginFormDialog(userBase).showAndWait().ifPresent(this::setCurrentUser);
     }
 
     private void showDogFormDialog() {
@@ -121,31 +115,43 @@ public class Main extends Application {
                     "Pro registraci psa se musíte přihlásit");
             return;
         }
-        Optional<Dog> maybeDog = dogRegistrationDialog.showAndWait();
-        maybeDog.ifPresent(d -> {
+        new DogRegistrationFormDialog(userBase).showAndWait().ifPresent(d -> {
             dogRepository.addEntity(d);
             updateDogsTable();
         });
     }
 
     private void showRaceFormDialog() {
-        Optional<Race> maybeRace = raceCreationDialog.showAndWait();
-        maybeRace.ifPresent(e -> {
+        new RaceFormDialog().showAndWait().ifPresent(e -> {
             raceRepository.addEntity(e);
             updateRacesTable();
         });
+    }
+
+    private void showUserManagementDialog() {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Uživatelé");
+        alert.setWidth(1000);
+
+        final EntityTable<User> table = new EntityTable<>(
+                FXCollections.observableArrayList(userBase.getEntities()),
+                List.of(new Pair<>("Jméno", User::getName),
+                        new Pair<>("Datum registrace", u -> u.getRegistrationDate().toString()))
+        );
+        table.setOnDoubleClick(user ->
+                new EntityWindow("Uživatel", new UserDecorator(user), EntityWindow.Entity.USER).show());
+
+        alert.getDialogPane().setContent(table);
+        alert.show();
     }
 
     @Override
     public void start(Stage stage) {
         try {
             userBase = UserBase.load();
+            userBase.addEntity(ADMIN_USER); // fixme
             dogRepository = DogRepository.load();
             raceRepository = RaceRepository.load();
-
-            loginDialog = new LoginFormDialog(userBase);
-            dogRegistrationDialog = new DogRegistrationFormDialog(userBase);
-            raceCreationDialog = new RaceFormDialog();
 
             setCurrentUser(null);
             showMainStage(stage);
@@ -169,21 +175,7 @@ public class Main extends Application {
         });
         dogRegButton.setOnAction(e -> showDogFormDialog());
         raceRegButton.setOnAction(e -> showRaceFormDialog());
-        manageUsersButton.setOnAction(e -> {
-            Alert confirmationAlert = new Alert(Alert.AlertType.CONFIRMATION);
-            confirmationAlert.setTitle("Uživatelé");
-            confirmationAlert.setWidth(500);
-
-            final EntityTable<User> table = new EntityTable<>(
-                    FXCollections.observableArrayList(userBase.getEntities()),
-                    List.of(new Pair<>("Jméno", User::getName))
-            );
-            table.setOnDoubleClick(user ->
-                    new EntityWindow("Uživatel", new UserDecorator(user), EntityWindow.Entity.USER).show());
-
-            confirmationAlert.getDialogPane().setContent(table);
-            confirmationAlert.show();
-        });
+        manageUsersButton.setOnAction(e -> showUserManagementDialog());
 
         BorderPane layout = new BorderPane();
         layout.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.DEF_BACKGROUND_COLOR));

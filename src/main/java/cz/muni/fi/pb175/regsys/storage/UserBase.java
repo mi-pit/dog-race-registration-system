@@ -5,7 +5,7 @@ import cz.muni.fi.pb175.regsys.model.User;
 import java.util.Collection;
 import java.util.Optional;
 
-public class UserBase extends Repository<User> {
+public class UserBase extends EntityRepository<User> {
     private static final String USERS_FILENAME = ".users.data";
 
     private User currentUser;

@@ -21,13 +21,10 @@ import static cz.muni.fi.pb175.regsys.gui.Styles.StyleGround.FORE;
 /**
  * An abstract class with constants to ensure visual unity in a JavaFX app
  */
-abstract public class Styles {
+public final class Styles {
     public static final int PADDING = 10;
     public static final Color DEF_BACKGROUND_COLOR = Color.rgb(0xC0, 0xD0, 0xD0);
     public static final Color DEF_HEADER_COLOR = Color.THISTLE;
-
-    public static final int BUTTON_CORNER_RADIUS = 3;
-    public static final Color DEF_BUTTON_COLOR = Color.grayRgb(240);
 
     public static final Color DEF_BORDER_COLOR = Color.grayRgb(0x20);
 
@@ -35,6 +32,12 @@ abstract public class Styles {
     public static final Border OUTSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0, new BorderWidths(2));
 
     public static final int IMAGE_SIZE = 30;
+
+    /**
+     * Prevent instantiation
+     */
+    private Styles() {
+    }
 
     public static String getTextFieldString(TextField t) {
         return t.getText().strip();
@@ -173,10 +176,12 @@ abstract public class Styles {
                 widths));
     }
 
-    public static Button getHeaderButton(String str) {
-        Button button = new Button(str);
-        button.setStyle(Styles.getColorStyle(BACK, 0, 0, 0, 0)
-                + Styles.getColorStyle(FORE, Styles.DEF_HEADER_COLOR.invert()));
+    public static Button getHeaderButton(String text) {
+        Button button = new Button(text);
+        button.setStyle(
+                Styles.getColorStyle(BACK, 0, 0, 0, 0)
+                        + Styles.getColorStyle(FORE, Styles.DEF_HEADER_COLOR.invert())
+        );
         button.setCursor(Cursor.HAND);
         button.setBorder(INSIDE_BORDER);
         return button;

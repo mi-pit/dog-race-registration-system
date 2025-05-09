@@ -5,6 +5,7 @@ import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.gui.entity.EntityWindow;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.DogDecorator;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.RaceDecorator;
+import cz.muni.fi.pb175.regsys.gui.entity.decorators.UserDecorator;
 import cz.muni.fi.pb175.regsys.gui.forms.DogRegistrationFormDialog;
 import cz.muni.fi.pb175.regsys.gui.forms.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.gui.forms.RaceFormDialog;
@@ -43,13 +44,18 @@ import java.util.Optional;
 import static cz.muni.fi.pb175.regsys.util.StringUtil.toStringNullable;
 
 public class Main extends Application {
+    /* TODO?
+        context menus, tooltips */
+
     private static final User ADMIN_USER = new User("Admin", "ADMIN123"); // fixme
 
     private static final String LOGIN_BUTTON_TEXT = "Přihlášení/Registrace";
 
     private final Button logOutButton = Styles.getHeaderButton("Odhlášení");
     private final Button logInButton = Styles.getHeaderButton(LOGIN_BUTTON_TEXT);
+    private final Button dogRegButton = Styles.getHeaderButton("Zaregistrovat psa");
     private final Button raceRegButton = Styles.getHeaderButton("Přidat závod");
+    private final Button manageUsersButton = Styles.getHeaderButton("Spravovat uživatelské účty");
 
     private final Label currentUserLabel = new Label();
 
@@ -63,6 +69,7 @@ public class Main extends Application {
     private Dialog<User> loginDialog;
     private Dialog<Dog> dogRegistrationDialog;
     private Dialog<Race> raceCreationDialog;
+    private Dialog<User> userManagementDialog;
 
     public static void main(String[] args) {
         launch();
@@ -100,6 +107,7 @@ public class Main extends Application {
             logInButton.setText(LOGIN_BUTTON_TEXT);
         }
         raceRegButton.setVisible(ADMIN_USER.equals(newCurrentUser));
+        manageUsersButton.setVisible(ADMIN_USER.equals(newCurrentUser));
     }
 
     private void showLoginDialog() {
@@ -159,7 +167,23 @@ public class Main extends Application {
             if (res.isPresent() && res.get() == ButtonType.OK)
                 setCurrentUser(null);
         });
+        dogRegButton.setOnAction(e -> showDogFormDialog());
         raceRegButton.setOnAction(e -> showRaceFormDialog());
+        manageUsersButton.setOnAction(e -> {
+            Alert confirmationAlert = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmationAlert.setTitle("Uživatelé");
+            confirmationAlert.setWidth(500);
+
+            final EntityTable<User> table = new EntityTable<>(
+                    FXCollections.observableArrayList(userBase.getEntities()),
+                    List.of(new Pair<>("Jméno", User::getName))
+            );
+            table.setOnDoubleClick(user ->
+                    new EntityWindow("Uživatel", new UserDecorator(user), EntityWindow.Entity.USER).show());
+
+            confirmationAlert.getDialogPane().setContent(table);
+            confirmationAlert.show();
+        });
 
         BorderPane layout = new BorderPane();
         layout.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.DEF_BACKGROUND_COLOR));
@@ -254,11 +278,11 @@ public class Main extends Application {
     }
 
     private TabPane setUpTabs() {
-        Tab dogsTab = new Tab("Psi");
+        final Tab dogsTab = new Tab("Psi");
         dogsTab.setClosable(false);
         dogsTab.setContent(getDogTable());
 
-        Tab racesTab = new Tab("Závody");
+        final Tab racesTab = new Tab("Závody");
         racesTab.setClosable(false);
         racesTab.setContent(getRacesTable());
 
@@ -282,14 +306,13 @@ public class Main extends Application {
 
         header.setRight(loginHeaderGrid);
 
-        Button dogRegButton = Styles.getHeaderButton("Zaregistrovat psa");
-        dogRegButton.setOnAction(e -> showDogFormDialog());
-
         GridPane buttons = new GridPane();
         buttons.add(dogRegButton, 0, 0);
 
         raceRegButton.setVisible(false); // enable on admin log–in
+        manageUsersButton.setVisible(false);
         buttons.add(raceRegButton, 1, 0);
+        buttons.add(manageUsersButton, 2, 0);
 
         Styles.setGridPadding(buttons, Styles.PADDING, Styles.PADDING);
 

@@ -5,6 +5,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
+import java.util.Map;
+
 import static cz.muni.fi.pb175.regsys.gui.Styles.IMAGE_SIZE;
 
 public class EntityWindow extends Alert {
@@ -14,13 +16,18 @@ public class EntityWindow extends Alert {
     private static final String RACE_IMAGE_URL = "race.png";
     private static final ImageView RACE_IMAGE_VIEW = getImageView(RACE_IMAGE_URL);
 
+    private static final Map<Entity, ImageView> entityToImage =
+            Map.of(Entity.DOG, DOG_IMAGE_VIEW,
+                    Entity.RACE, RACE_IMAGE_VIEW,
+                    Entity.USER, new ImageView());
+
     public EntityWindow(String entityName, Decorator decorator, Entity entity) {
         super(AlertType.INFORMATION);
 
         setTitle(entityName);
 
         setHeaderText(null);
-        setGraphic(entity == Entity.DOG ? DOG_IMAGE_VIEW : RACE_IMAGE_VIEW);
+        setGraphic(entityToImage.get(entity));
 
         getDialogPane().setContent(decorator.getDecoratedWindow());
     }
@@ -30,5 +37,5 @@ public class EntityWindow extends Alert {
         return new ImageView(img);
     }
 
-    public enum Entity {DOG, RACE}
+    public enum Entity {DOG, RACE, USER}
 }

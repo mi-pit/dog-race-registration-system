@@ -3,6 +3,7 @@ package cz.muni.fi.pb175.regsys.gui.forms;
 import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.DogSize;
+import cz.muni.fi.pb175.regsys.storage.DogRepository;
 import cz.muni.fi.pb175.regsys.storage.UserBase;
 import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import javafx.beans.property.Property;
@@ -19,16 +20,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
+public class DogFormDialog extends EntityFormDialog<Dog> {
     private static final ButtonType REGISTER_BUTTON_TYPE =
             new ButtonType("Potvrdit", ButtonBar.ButtonData.YES);
+
+    private static final ButtonType REMOVE_BUTTON_TYPE =
+            new ButtonType("ODSTRANIT", ButtonBar.ButtonData.NO);
 
     private static final String NAME_FIELD_NAME = "Jméno";
     private static final String RACE_FIELD_NAME = "Rasa";
     private static final String SIZE_FIELD_NAME = "Velikost";
     private static final String BIRTH_FIELD_NAME = "Datum narození";
 
-    private DogRegistrationFormDialog(UserBase users, Dog dog) {
+    private DogFormDialog(UserBase users, Dog dog, DogRepository dogs) {
         super(dog != null ? "Změna údajů" : "Přihlášení / Registrace",
                 "Zadejte údaje",
                 new ButtonType[]{REGISTER_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
@@ -39,7 +43,8 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
         addFields(NAME_FIELD_NAME, RACE_FIELD_NAME);
         addFields(
                 new Pair<>(BIRTH_FIELD_NAME, birthDatePicker),
-                new Pair<>(SIZE_FIELD_NAME, sizeComboBox));
+                new Pair<>(SIZE_FIELD_NAME, sizeComboBox)
+        );
 
         Button registerButton = lookupButton(REGISTER_BUTTON_TYPE);
         registerButton.setDisable(true);
@@ -52,6 +57,17 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
             raceField.setText(dog.race());
             birthDatePicker.setValue(dog.birthDate());
             sizeComboBox.setValue(dog.size());
+
+            getDialogPane().getButtonTypes().add(REMOVE_BUTTON_TYPE);
+            Button removeButton = lookupButton(REMOVE_BUTTON_TYPE);
+            removeButton.setOnAction(e -> dogs.removeEntity(d -> {
+                if (d.equals(dog)) {
+                    System.out.println("removed " + d);
+                    return true;
+                } else {
+                    return false;
+                }
+            }));
         }
 
         List<Property<?>> properties =
@@ -74,7 +90,7 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
 
         setResultConverter(dialogButton -> {
             // Fields are valid here, see above
-            if (dialogButton == CANCEL_BUTTON_TYPE)
+            if (dialogButton == CANCEL_BUTTON_TYPE || dialogButton == REMOVE_BUTTON_TYPE)
                 return null;
 
             String name = Styles.getTextFieldString(nameField);
@@ -82,17 +98,17 @@ public class DogRegistrationFormDialog extends EntityFormDialog<Dog> {
             DogSize size = sizeComboBox.getValue();
             LocalDate birthDate = birthDatePicker.getValue();
 
-            assert users != null || dog != null;
+            assert (users != null || dog != null) && dogs != null;
             return new Dog(name, users != null ? users.getCurrentUser() : dog.owner(),
                     birthDate, size, race);
         });
     }
 
-    public DogRegistrationFormDialog(Dog dog) {
-        this(null, dog);
+    public DogFormDialog(Dog dog, DogRepository dogs) {
+        this(null, dog, dogs);
     }
 
-    public DogRegistrationFormDialog(UserBase users) {
-        this(users, null);
+    public DogFormDialog(UserBase users, DogRepository dogs) {
+        this(users, null, dogs);
     }
 }

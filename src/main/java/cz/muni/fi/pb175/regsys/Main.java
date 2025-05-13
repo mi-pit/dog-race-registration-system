@@ -6,7 +6,7 @@ import cz.muni.fi.pb175.regsys.gui.entity.EntityWindow;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.DogDecorator;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.RaceDecorator;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.UserDecorator;
-import cz.muni.fi.pb175.regsys.gui.forms.DogRegistrationFormDialog;
+import cz.muni.fi.pb175.regsys.gui.forms.DogFormDialog;
 import cz.muni.fi.pb175.regsys.gui.forms.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.gui.forms.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.model.Dog;
@@ -109,16 +109,20 @@ public class Main extends Application {
         new LoginFormDialog(userBase).showAndWait().ifPresent(this::setCurrentUser);
     }
 
-    private void showDogFormDialog() {
+    private void showDogFormDialog(UserBase users, Dog dog) {
         if (userBase.getCurrentUser() == null) {
             showAlert(Alert.AlertType.INFORMATION, "Registrace",
                     "Pro registraci psa se musíte přihlásit");
             return;
         }
-        new DogRegistrationFormDialog(userBase).showAndWait().ifPresent(d -> {
+        final Dialog<Dog> dialog = users != null
+                ? new DogFormDialog(users, dogRepository)
+                : new DogFormDialog(dog, dogRepository);
+        dialog.showAndWait().ifPresent(d -> {
+            dogRepository.removeEntity(d::equals);
             dogRepository.addEntity(d);
-            updateDogsTable();
         });
+        updateDogsTable();
     }
 
     private void showRaceFormDialog() {
@@ -173,7 +177,7 @@ public class Main extends Application {
             if (res.isPresent() && res.get() == ButtonType.OK)
                 setCurrentUser(null);
         });
-        dogRegButton.setOnAction(e -> showDogFormDialog());
+        dogRegButton.setOnAction(e -> showDogFormDialog(userBase, null));
         raceRegButton.setOnAction(e -> showRaceFormDialog());
         manageUsersButton.setOnAction(e -> showUserManagementDialog());
 
@@ -226,14 +230,7 @@ public class Main extends Application {
                 return;
             }
 
-            Dialog<Dog> dialog = new DogRegistrationFormDialog(clicked);
-            Optional<Dog> maybeDog = dialog.showAndWait();
-            if (maybeDog.isEmpty())
-                return;
-
-            dogRepository.removeEntity(clicked::equals);
-            dogRepository.addEntity(maybeDog.get());
-            updateDogsTable();
+            showDogFormDialog(null, clicked);
         });
 
         return table;

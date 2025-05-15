@@ -1,13 +1,18 @@
 package cz.muni.fi.pb175.regsys.gui.entity;
 
+import cz.muni.fi.pb175.regsys.gui.EntityTable;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.Decorator;
+import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
+import javafx.scene.control.DialogPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 import java.util.Map;
+import java.util.Objects;
 
 import static cz.muni.fi.pb175.regsys.gui.Styles.IMAGE_SIZE;
+import static cz.muni.fi.pb175.regsys.gui.Styles.PADDING;
 
 public class EntityWindow extends Alert {
     private static final String DOG_IMAGE_URL = "dog-paw.png";
@@ -24,12 +29,16 @@ public class EntityWindow extends Alert {
     public EntityWindow(String entityName, Decorator decorator, Entity entity) {
         super(AlertType.INFORMATION);
 
+        DialogPane dialogPane = getDialogPane();
+        dialogPane.getStylesheets().add(Objects.requireNonNull(EntityTable.class.getResource("/dark-style.css")).toExternalForm());
+
         setTitle(entityName);
 
         setHeaderText(null);
         setGraphic(entityToImage.get(entity));
 
-        getDialogPane().setContent(decorator.getDecoratedWindow());
+        dialogPane.setPadding(new Insets(PADDING * 2));
+        dialogPane.setContent(decorator.getDecoratedWindow());
     }
 
     private static ImageView getImageView(String url) {

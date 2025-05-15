@@ -1,5 +1,6 @@
 package cz.muni.fi.pb175.regsys.gui;
 
+import cz.muni.fi.pb175.regsys.Main;
 import javafx.geometry.Insets;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -14,24 +15,23 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 
 import java.util.Arrays;
-
-import static cz.muni.fi.pb175.regsys.gui.Styles.StyleGround.BACK;
-import static cz.muni.fi.pb175.regsys.gui.Styles.StyleGround.FORE;
+import java.util.Objects;
 
 /**
  * An abstract class with constants to ensure visual unity in a JavaFX app
  */
 public final class Styles {
-    public static final int PADDING = 10;
-    public static final Color DEF_BACKGROUND_COLOR = Color.rgb(0xC0, 0xD0, 0xD0);
-    public static final Color DEF_HEADER_COLOR = Color.THISTLE;
+    public static final String STYLESHEET = Objects.requireNonNull(Main.class.getResource("/dark-style.css")).toExternalForm();
 
-    public static final Color DEF_BORDER_COLOR = Color.grayRgb(0x20);
+    public static final int PADDING = 10;
+    public static final Color DEF_HEADER_COLOR = Color.rgb(0x20, 0x30, 0x60);
+
+    public static final Color DEF_BORDER_COLOR = Color.grayRgb(0xFF - 0x20);
 
     public static final Color REMOVE_BUTTON_COLOR = Color.rgb(0xD0, 0x50, 0x50);
 
-    public static final Border INSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0);
-    public static final Border OUTSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0, new BorderWidths(2));
+    public static final Border INSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0, new BorderWidths(2));
+    public static final Border OUTSIDE_BORDER = getBorder(Color.BLACK, 0, new BorderWidths(2));
 
     public static final int IMAGE_SIZE = 30;
 
@@ -47,7 +47,7 @@ public final class Styles {
 
     /**
      * Creates a css style string to feed to the {@link Node#setStyle(String)}
-     * functions to change the color.<br>
+     * functions to change the color.
      *
      * @param rgbStr A String with the Hex representation of the desired color.<br>
      *               Must be 3, 6 or 8 hex characters long
@@ -64,7 +64,7 @@ public final class Styles {
 
     /**
      * Creates a css style string to feed to the {@link Node#setStyle(String)}
-     * functions to change the background color.<br>
+     * functions to change the background color.
      *
      * @param r  amount of red from 0 to 0xff (255)
      * @param g  amount of green from 0 to 0xff (255)
@@ -180,10 +180,10 @@ public final class Styles {
 
     public static Button getHeaderButton(String text) {
         Button button = new Button(text);
-        button.setStyle(
-                Styles.getColorStyle(BACK, 0, 0, 0, 0)
-                        + Styles.getColorStyle(FORE, Styles.DEF_HEADER_COLOR.invert())
-        );
+
+        button.setStyle(Styles.getColorStyle(StyleGround.BACK, Color.TRANSPARENT));
+        button.setTextFill(DEF_HEADER_COLOR.invert());
+
         button.setCursor(Cursor.HAND);
         button.setBorder(INSIDE_BORDER);
         return button;

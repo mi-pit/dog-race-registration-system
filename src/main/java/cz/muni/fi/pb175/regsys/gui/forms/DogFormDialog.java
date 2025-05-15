@@ -7,13 +7,14 @@ import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.repository.DogRepository;
 import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import javafx.beans.property.Property;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Alert;
 import javafx.util.Pair;
 
 import java.time.LocalDate;
@@ -68,6 +69,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
                 Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
                 alert.setTitle("Smazání pca");
                 alert.setHeaderText("Jste si jisti?");
+                alert.getDialogPane().setContent(new Label(dog.name()));
                 Optional<ButtonType> opt = alert.showAndWait();
                 if (opt.isEmpty())
                     return;

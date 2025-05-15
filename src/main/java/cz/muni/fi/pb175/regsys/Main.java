@@ -89,6 +89,7 @@ public class Main extends Application {
     public static void showAlert(Alert.AlertType type, String title, String message) {
         System.out.printf("Showing alert type=%s, title='%s', message='%s'\n", type.name(), title, message);
         Alert alert = new Alert(type);
+        alert.getDialogPane().getStylesheets().add(Styles.STYLESHEET);
         alert.setTitle(title);
         alert.setHeaderText(message);
         alert.showAndWait();
@@ -139,7 +140,7 @@ public class Main extends Application {
     private void showUserManagementDialog() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Uživatelé");
-        alert.setWidth(1000);
+        alert.getDialogPane().getStylesheets().add(Styles.STYLESHEET);
 
         final EntityTable<User> table = new EntityTable<>(
                 FXCollections.observableArrayList(userBase.findAll()),
@@ -190,7 +191,6 @@ public class Main extends Application {
         manageUsersButton.setOnAction(e -> showUserManagementDialog());
 
         BorderPane layout = new BorderPane();
-        layout.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.DEF_BACKGROUND_COLOR));
 
         Pane header = setUpHeader();
         layout.setTop(header);
@@ -202,20 +202,10 @@ public class Main extends Application {
         Scene scene = new Scene(layout, 1100, 800);
         stage.setTitle("Registrační systém");
         stage.setScene(scene);
+
+        scene.getStylesheets().add(Styles.STYLESHEET);
+
         stage.show();
-
-        stage.setOnCloseRequest(e -> {
-            Alert a = new Alert(Alert.AlertType.CONFIRMATION);
-            a.setTitle("Opustit");
-            a.setHeaderText("Jste si jisti?");
-            a.setGraphic(new Label("?"));
-
-            Optional<ButtonType> ob = a.showAndWait();
-            ob.ifPresent(type -> {
-                if (type != ButtonType.OK)
-                    e.consume();
-            });
-        });
     }
 
     private void updateDogsTable() {
@@ -226,7 +216,7 @@ public class Main extends Application {
         observableRacesList.setAll(raceRepository.findAll());
     }
 
-    private TableView<Dog> getDogTable() {
+    private TableView<Dog> setupDogTable() {
         EntityTable<Dog> table = new EntityTable<>(observableDogsList,
                 List.of(
                         new Pair<>("Jméno", Dog::name),
@@ -240,7 +230,7 @@ public class Main extends Application {
         updateDogsTable();
 
         table.setOnDoubleClick(clicked -> {
-            if (!clicked.owner().equals(currentUser)) {
+            if (!clicked.owner().equals(currentUser) && !ADMIN_USER.equals(currentUser)) {
                 new EntityWindow("Pes", new DogDecorator(clicked), EntityWindow.Entity.DOG).showAndWait();
                 return;
             }
@@ -251,7 +241,7 @@ public class Main extends Application {
         return table;
     }
 
-    private TableView<Race> getRacesTable() {
+    private TableView<Race> setupRacesTable() {
         EntityTable<Race> table = new EntityTable<>(observableRacesList,
                 List.of(new Pair<>("Název", Race::name),
                         new Pair<>("Datum", race -> toStringNullable(race.date())),
@@ -283,11 +273,11 @@ public class Main extends Application {
     private TabPane setUpTabs() {
         final Tab dogsTab = new Tab("Psi");
         dogsTab.setClosable(false);
-        dogsTab.setContent(getDogTable());
+        dogsTab.setContent(setupDogTable());
 
         final Tab racesTab = new Tab("Závody");
         racesTab.setClosable(false);
-        racesTab.setContent(getRacesTable());
+        racesTab.setContent(setupRacesTable());
 
         TabPane tabPane = new TabPane(dogsTab, racesTab);
         tabPane.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Color.LAVENDER));

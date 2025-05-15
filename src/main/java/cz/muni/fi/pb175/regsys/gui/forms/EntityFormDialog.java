@@ -8,6 +8,7 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Control;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
@@ -34,9 +35,11 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
 
         grid = new GridPane();
         Styles.setGridPadding(grid, Styles.PADDING, Styles.PADDING);
-        getDialogPane().setContent(grid);
 
-        getDialogPane().getButtonTypes().addAll(buttonTypes);
+        DialogPane dialogPane = getDialogPane();
+        dialogPane.getStylesheets().add(Styles.STYLESHEET);
+        dialogPane.setContent(grid);
+        dialogPane.getButtonTypes().addAll(buttonTypes);
     }
 
     /**

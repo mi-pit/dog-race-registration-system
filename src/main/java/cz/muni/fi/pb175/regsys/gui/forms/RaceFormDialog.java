@@ -3,7 +3,6 @@ package cz.muni.fi.pb175.regsys.gui.forms;
 import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.util.ControlUtils;
-import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
@@ -39,9 +38,7 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
             // TODO: set winner
         }
 
-        Button submitButton = lookupButton(SUBMIT_BUTTON_TYPE);
-        submitButton.setDisable(true);
-        setButtonEnabling(List.of(submitButton),
+        setButtonEnabling(List.of(lookupButton(SUBMIT_BUTTON_TYPE)),
                 List.of(nameField.textProperty(), datePicker.valueProperty()),
                 () -> {
                     String name = nameField.getText();

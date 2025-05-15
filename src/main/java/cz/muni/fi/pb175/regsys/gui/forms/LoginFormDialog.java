@@ -34,7 +34,6 @@ public class LoginFormDialog extends EntityFormDialog<User> {
         Button loginButton = (Button) getDialogPane().lookupButton(LOGIN_BUTTON_TYPE);
         loginButton.setDisable(true);
         Button registerButton = (Button) getDialogPane().lookupButton(REGISTER_BUTTON_TYPE);
-        registerButton.setDisable(true);
 
         TextField usernameField = (TextField) fields.get("Jméno").getValue();
 

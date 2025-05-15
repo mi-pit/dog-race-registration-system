@@ -9,7 +9,6 @@ import java.sql.Statement;
  * Manages an on‑disk SQLite database and its schema.
  */
 public class SQLiteDatabaseManager {
-
     private static final String DB_FILE = "appdata.db";
     public static final String JDBC_URL = "jdbc:sqlite:" + DB_FILE;
 

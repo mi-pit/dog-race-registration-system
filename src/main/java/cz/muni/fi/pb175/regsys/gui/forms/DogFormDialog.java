@@ -49,9 +49,6 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
                 new Pair<>(SIZE_FIELD_NAME, sizeComboBox)
         );
 
-        Button registerButton = lookupButton(REGISTER_BUTTON_TYPE);
-        registerButton.setDisable(true);
-
         TextField nameField = (TextField) fields.get(NAME_FIELD_NAME).getValue();
         TextField raceField = (TextField) fields.get(RACE_FIELD_NAME).getValue();
 
@@ -88,7 +85,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
         properties.add(sizeComboBox.valueProperty());
         properties.add(birthDatePicker.valueProperty());
 
-        setButtonEnabling(List.of(registerButton), properties,
+        setButtonEnabling(List.of(lookupButton(REGISTER_BUTTON_TYPE)), properties,
                 () -> {
                     String name = Styles.getTextFieldString(nameField);
                     String race = Styles.getTextFieldString(raceField);

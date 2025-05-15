@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
-public class TestDataGenerator {
+public final class TestDataGenerator {
     private static final Random RANDOM = new Random();
 
     private static final String HUMAN_NAMES_CSV = "/test/human_names.csv";

@@ -43,15 +43,16 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
     }
 
     /**
-     * Enable/disable Nodes in {@code buttons} based on {@code resultVerifier}
+     * Enable/disable Nodes in {@code buttons} based on {@code isValidSupp}
      *
      * @param buttons Nodes to be enabled/disabled
      */
     protected void setButtonEnabling(Collection<Button> buttons, Collection<Property<?>> properties,
-                                     Supplier<Boolean> resultVerifier) {
+                                     Supplier<Boolean> isValidSupp) {
+        ControlUtils.setAllButtonsDisable(buttons, !isValidSupp.get());
         for (Property<?> prop : properties) {
             prop.addListener((a, b, c) ->
-                    ControlUtils.setAllButtonsDisable(buttons, !resultVerifier.get()));
+                    ControlUtils.setAllButtonsDisable(buttons, !isValidSupp.get()));
         }
     }
 

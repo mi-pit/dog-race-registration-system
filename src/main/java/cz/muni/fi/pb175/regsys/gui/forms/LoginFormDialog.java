@@ -3,7 +3,7 @@ package cz.muni.fi.pb175.regsys.gui.forms;
 import cz.muni.fi.pb175.regsys.Main;
 import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.User;
-import cz.muni.fi.pb175.regsys.storage.UserBase;
+import cz.muni.fi.pb175.regsys.storage.repository.UserRepository;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Alert;
@@ -16,14 +16,13 @@ import javafx.scene.control.TextInputControl;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class LoginFormDialog extends EntityFormDialog<User> {
     private static final ButtonType LOGIN_BUTTON_TYPE = new ButtonType("Přihlásit", ButtonBar.ButtonData.YES);
     private static final ButtonType REGISTER_BUTTON_TYPE = new ButtonType("Registrovat", ButtonBar.ButtonData.YES);
 
-    public LoginFormDialog(UserBase userBase) {
+    public LoginFormDialog(UserRepository userBase) {
         super("Přihlášení / Registrace", "Zadejte uživatelské jméno a heslo",
                 new ButtonType[]{LOGIN_BUTTON_TYPE, REGISTER_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
 
@@ -48,15 +47,14 @@ public class LoginFormDialog extends EntityFormDialog<User> {
             String username = Styles.getTextFieldString(usernameField);
             String password = passwordField.getText();
 
-            if (!userBase.hasUser(username)) {
+            User maybeUser = userBase.findByName(username);
+            if (maybeUser == null) {
                 Main.showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Uživatel neexistuje.");
                 event.consume(); // Prevents from closing
                 return;
             }
 
-            Optional<User> maybeUser = userBase.getUserFromName(username);
-            assert maybeUser.isPresent();
-            if (!maybeUser.get().verifyPassword(password)) {
+            if (!maybeUser.verifyPassword(password)) {
                 Main.showAlert(Alert.AlertType.WARNING, "Chyba při přihlašování", "Špatné heslo.");
                 event.consume();
             }
@@ -66,13 +64,13 @@ public class LoginFormDialog extends EntityFormDialog<User> {
             String username = Styles.getTextFieldString(usernameField);
             String password = passwordField.getText();
 
-            if (userBase.hasUser(username)) {
+            if (userBase.findByName(username) != null) {
                 Main.showAlert(Alert.AlertType.WARNING, "Chyba při registraci", "Uživatel již existuje.");
                 event.consume();
                 return;
             }
 
-            userBase.addEntity(new User(username, password));
+            userBase.add(new User(username, password));
         });
 
         Platform.runLater(usernameField::requestFocus);
@@ -83,7 +81,7 @@ public class LoginFormDialog extends EntityFormDialog<User> {
                 return null;
 
             String username = Styles.getTextFieldString(usernameField);
-            return userBase.getUserFromName(username).orElse(null);
+            return userBase.findByName(username);
         });
     }
 }

@@ -3,8 +3,8 @@ package cz.muni.fi.pb175.regsys.gui.forms;
 import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.DogSize;
-import cz.muni.fi.pb175.regsys.storage.DogRepository;
-import cz.muni.fi.pb175.regsys.storage.UserBase;
+import cz.muni.fi.pb175.regsys.model.User;
+import cz.muni.fi.pb175.regsys.storage.repository.DogRepository;
 import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import javafx.beans.property.Property;
 import javafx.scene.control.Button;
@@ -32,7 +32,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
     private static final String SIZE_FIELD_NAME = "Velikost";
     private static final String BIRTH_FIELD_NAME = "Datum narození";
 
-    private DogFormDialog(UserBase users, Dog dog, DogRepository dogs) {
+    private DogFormDialog(User user, Dog dog, DogRepository dogs) {
         super(dog != null ? "Změna údajů" : "Přihlášení / Registrace",
                 "Zadejte údaje",
                 new ButtonType[]{REGISTER_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
@@ -60,14 +60,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
 
             getDialogPane().getButtonTypes().add(REMOVE_BUTTON_TYPE);
             Button removeButton = lookupButton(REMOVE_BUTTON_TYPE);
-            removeButton.setOnAction(e -> dogs.removeEntity(d -> {
-                if (d.equals(dog)) {
-                    System.out.println("removed " + d);
-                    return true;
-                } else {
-                    return false;
-                }
-            }));
+            removeButton.setOnAction(e -> dogs.deleteById(dog.id()));
         }
 
         List<Property<?>> properties =
@@ -98,8 +91,8 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
             DogSize size = sizeComboBox.getValue();
             LocalDate birthDate = birthDatePicker.getValue();
 
-            assert (users != null || dog != null) && dogs != null;
-            return new Dog(name, users != null ? users.getCurrentUser() : dog.owner(),
+            assert (user != null || dog != null) && dogs != null;
+            return new Dog(name, user != null ? user : dog.owner(),
                     birthDate, size, race);
         });
     }
@@ -108,7 +101,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
         this(null, dog, dogs);
     }
 
-    public DogFormDialog(UserBase users, DogRepository dogs) {
-        this(users, null, dogs);
+    public DogFormDialog(User owner, DogRepository dogs) {
+        this(owner, null, dogs);
     }
 }

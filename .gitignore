@@ -43,3 +43,4 @@ build/
 mvnw.cmd
 .mvn/
 *.data
+*.db

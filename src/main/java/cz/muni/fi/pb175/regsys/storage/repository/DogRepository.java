@@ -1,0 +1,58 @@
+package cz.muni.fi.pb175.regsys.storage.repository;
+
+import cz.muni.fi.pb175.regsys.model.Dog;
+import cz.muni.fi.pb175.regsys.model.DogSize;
+import cz.muni.fi.pb175.regsys.model.User;
+import cz.muni.fi.pb175.regsys.storage.JdbcRepository;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+
+public class DogRepository extends JdbcRepository<Dog> {
+    @Override
+    protected String tableName() {
+        return "dogs";
+    }
+
+    @Override
+    protected Dog mapRow(ResultSet rs) throws SQLException {
+        long ownerId = rs.getLong("owner_id");
+        // retrieve owner; you might cache or do a join instead
+        User owner = new UserRepository().findById(ownerId);
+
+        return new Dog(
+                rs.getString("name"),
+                owner,
+                LocalDate.parse(rs.getString("birth_date")),
+                DogSize.valueOf(rs.getString("size")),
+                rs.getString("race")
+        );
+    }
+
+    @Override
+    protected String insertSql() {
+        return "INSERT INTO dogs(name,owner_id,birth_date,size,race) VALUES(?,?,?,?,?)";
+    }
+
+    @Override
+    protected void fillInsert(PreparedStatement ps, Dog d) throws SQLException {
+        ps.setString(1, d.name());
+        ps.setLong(2, d.owner().getId());
+        ps.setString(3, d.birthDate().toString());
+        ps.setString(4, d.size().name());
+        ps.setString(5, d.race());
+    }
+
+    public void deleteByName(String name) {
+        String sql = "DELETE FROM dogs WHERE name = ?";
+        try (var conn = dbManager.getConnection();
+             var ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+}

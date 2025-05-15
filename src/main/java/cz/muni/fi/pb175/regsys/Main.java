@@ -12,9 +12,10 @@ import cz.muni.fi.pb175.regsys.gui.forms.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;
-import cz.muni.fi.pb175.regsys.storage.DogRepository;
 import cz.muni.fi.pb175.regsys.storage.RaceRepository;
-import cz.muni.fi.pb175.regsys.storage.UserBase;
+import cz.muni.fi.pb175.regsys.storage.db.SQLiteDatabaseManager;
+import cz.muni.fi.pb175.regsys.storage.repository.DogRepository;
+import cz.muni.fi.pb175.regsys.storage.repository.UserRepository;
 import cz.muni.fi.pb175.regsys.util.StringUtil;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
@@ -62,9 +63,11 @@ public class Main extends Application {
     private final ObservableList<Dog> observableDogsList = FXCollections.observableArrayList();
     private final ObservableList<Race> observableRacesList = FXCollections.observableArrayList();
 
-    private UserBase userBase;
+    private UserRepository userBase;
     private DogRepository dogRepository; // todo?: make EntityRepository<Dog/...>
     private RaceRepository raceRepository;
+
+    private User currentUser = null;
 
     public static void main(String[] args) {
         launch();
@@ -91,9 +94,9 @@ public class Main extends Application {
     }
 
     private void setCurrentUser(User newCurrentUser) {
-        userBase.setCurrentUser(newCurrentUser);
-        if (userBase.getCurrentUser() != null) {
-            currentUserLabel.setText(userBase.getCurrentUser().getName());
+        currentUser = newCurrentUser;
+        if (currentUser != null) {
+            currentUserLabel.setText(currentUser.getName());
             logOutButton.setDisable(false);
             logInButton.setText("Změnit uživatele");
         } else {
@@ -109,18 +112,18 @@ public class Main extends Application {
         new LoginFormDialog(userBase).showAndWait().ifPresent(this::setCurrentUser);
     }
 
-    private void showDogFormDialog(UserBase users, Dog dog) {
-        if (userBase.getCurrentUser() == null) {
+    private void showDogFormDialog(Dog dog) {
+        if (currentUser == null) {
             showAlert(Alert.AlertType.INFORMATION, "Registrace",
                     "Pro registraci psa se musíte přihlásit");
             return;
         }
-        final Dialog<Dog> dialog = users != null
-                ? new DogFormDialog(users, dogRepository)
+        final Dialog<Dog> dialog = dog == null
+                ? new DogFormDialog(currentUser, dogRepository)
                 : new DogFormDialog(dog, dogRepository);
         dialog.showAndWait().ifPresent(d -> {
-            dogRepository.removeEntity(d::equals);
-            dogRepository.addEntity(d);
+            dogRepository.deleteByName(d.name());
+            dogRepository.add(d);
         });
         updateDogsTable();
     }
@@ -138,9 +141,8 @@ public class Main extends Application {
         alert.setWidth(1000);
 
         final EntityTable<User> table = new EntityTable<>(
-                FXCollections.observableArrayList(userBase.getEntities()),
-                List.of(new Pair<>("Jméno", User::getName),
-                        new Pair<>("Datum registrace", u -> u.getRegistrationDate().toString()))
+                FXCollections.observableArrayList(userBase.findAll()),
+                List.of(new Pair<>("Jméno", User::getName))
         );
         table.setOnDoubleClick(user ->
                 new EntityWindow("Uživatel", new UserDecorator(user), EntityWindow.Entity.USER).show());
@@ -152,10 +154,16 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) {
         try {
-            userBase = UserBase.load();
-            userBase.addEntity(ADMIN_USER); // fixme
-            dogRepository = DogRepository.load();
-            raceRepository = RaceRepository.load();
+            raceRepository = RaceRepository.load(); // fixme
+
+            SQLiteDatabaseManager.createProductionInstance().initSchema();
+
+            // 2) Construct DAOs
+            userBase = new UserRepository();
+            dogRepository = new DogRepository();
+
+            // 3) Load initial data into your ObservableList
+            observableDogsList.setAll(dogRepository.findAll());
 
             setCurrentUser(null);
             showMainStage(stage);
@@ -177,7 +185,7 @@ public class Main extends Application {
             if (res.isPresent() && res.get() == ButtonType.OK)
                 setCurrentUser(null);
         });
-        dogRegButton.setOnAction(e -> showDogFormDialog(userBase, null));
+        dogRegButton.setOnAction(e -> showDogFormDialog(null));
         raceRegButton.setOnAction(e -> showRaceFormDialog());
         manageUsersButton.setOnAction(e -> showUserManagementDialog());
 
@@ -197,14 +205,12 @@ public class Main extends Application {
         stage.show();
 
         stage.setOnCloseRequest(e -> {
-            userBase.serialize();
-            dogRepository.serialize();
             raceRepository.serialize();
         });
     }
 
     private void updateDogsTable() {
-        observableDogsList.setAll(dogRepository.getEntities());
+        observableDogsList.setAll(dogRepository.findAll());
     }
 
     private void updateRacesTable() {
@@ -225,12 +231,12 @@ public class Main extends Application {
         updateDogsTable();
 
         table.setOnDoubleClick(clicked -> {
-            if (!clicked.owner().equals(userBase.getCurrentUser())) {
+            if (!clicked.owner().equals(currentUser)) {
                 new EntityWindow("Pes", new DogDecorator(clicked), EntityWindow.Entity.DOG).showAndWait();
                 return;
             }
 
-            showDogFormDialog(null, clicked);
+            showDogFormDialog(clicked);
         });
 
         return table;
@@ -247,7 +253,7 @@ public class Main extends Application {
         updateRacesTable();
 
         table.setOnDoubleClick(clicked -> {
-            if (userBase.getCurrentUser() == null || !userBase.getCurrentUser().equals(ADMIN_USER)) {
+            if (currentUser == null || !currentUser.equals(ADMIN_USER)) {
                 new EntityWindow("Závod", new RaceDecorator(clicked), EntityWindow.Entity.RACE)
                         .showAndWait();
                 return;

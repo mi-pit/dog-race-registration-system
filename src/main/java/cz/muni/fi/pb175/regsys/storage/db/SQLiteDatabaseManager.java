@@ -1,0 +1,66 @@
+package cz.muni.fi.pb175.regsys.storage.db;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+/**
+ * Manages an on‑disk SQLite database and its schema.
+ */
+public class SQLiteDatabaseManager {
+
+    private static final String DB_FILE = "appdata.db";
+    public static final String JDBC_URL = "jdbc:sqlite:" + DB_FILE;
+
+    private SQLiteDatabaseManager() {
+        // private: use factory
+    }
+
+    /**
+     * Factory for production instance.
+     *
+     * @return a new manager pointing at ./appdata.db
+     */
+    public static SQLiteDatabaseManager createProductionInstance() {
+        return new SQLiteDatabaseManager();
+    }
+
+    /**
+     * Initialize all required tables if missing.
+     * <p>
+     * Should be idempotent
+     */
+    public void initSchema() {
+        String createUsers = """
+                CREATE TABLE IF NOT EXISTS users (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  username TEXT NOT NULL UNIQUE,
+                  passwordHash INTEGER NOT NULL
+                );
+                """;
+
+        String createDogs = """
+                CREATE TABLE IF NOT EXISTS dogs (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  name TEXT NOT NULL,
+                  owner_id INTEGER NOT NULL REFERENCES users(id),
+                  birth_date TEXT,
+                  size TEXT,
+                  race TEXT
+                );
+                """;
+
+        try (Connection conn = DriverManager.getConnection(JDBC_URL);
+             Statement stmt = conn.createStatement()) {
+            stmt.execute(createUsers);
+            stmt.execute(createDogs);
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to initialize schema", e);
+        }
+    }
+
+    public Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(JDBC_URL);
+    }
+}

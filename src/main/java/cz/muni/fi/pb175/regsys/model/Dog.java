@@ -4,15 +4,22 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
 
-public record Dog(String name, User owner, LocalDate birthDate,
+import static java.util.Objects.requireNonNull;
+
+public record Dog(Long id,
+                  String name, User owner, LocalDate birthDate,
                   DogSize size, String race) implements Serializable {
-    // TODO: Dog race
     public Dog(String name, User owner, LocalDate birthDate, DogSize size, String race) {
-        this.name = Objects.requireNonNull(name, "Name must not be null");
-        this.owner = Objects.requireNonNull(owner, "Owner must not be null");
-        this.birthDate = Objects.requireNonNull(birthDate, "Birth date must not be null");
-        this.size = Objects.requireNonNull(size, "Size must not be null");
-        this.race = Objects.requireNonNull(race);
+        this(null, name, owner, birthDate, size, race);
+    }
+
+    public Dog(Long id, String name, User owner, LocalDate birthDate, DogSize size, String race) {
+        this.id = id;
+        this.name = requireNonNull(name);
+        this.owner = requireNonNull(owner);
+        this.birthDate = requireNonNull(birthDate);
+        this.size = requireNonNull(size);
+        this.race = requireNonNull(race);
     }
 
     @Override

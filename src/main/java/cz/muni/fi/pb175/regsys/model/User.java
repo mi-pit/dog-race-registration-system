@@ -1,28 +1,34 @@
 package cz.muni.fi.pb175.regsys.model;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.util.Objects;
 
 public class User implements Serializable {
     private final String name;
-    private final LocalDate registrationDate;
-
+    private Long id = null;
     private long passwordHash;
+
+    public User(Long id, String name, long passwordHash) {
+        this.id = id;
+        this.name = name;
+        this.passwordHash = passwordHash;
+    }
 
     public User(String name, String password) {
         this.name = name;
-        passwordHash = password.hashCode(); // todo?: proper security
+        passwordHash = password.hashCode();
+    }
 
-        registrationDate = LocalDate.now();
+    public Long getId() {
+        return id;
     }
 
     public String getName() {
         return name;
     }
 
-    public LocalDate getRegistrationDate() {
-        return registrationDate;
+    public long getPasswordHash() {
+        return passwordHash;
     }
 
     public boolean verifyPassword(String password) {

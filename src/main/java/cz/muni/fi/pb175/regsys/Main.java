@@ -12,9 +12,9 @@ import cz.muni.fi.pb175.regsys.gui.forms.RaceFormDialog;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;
-import cz.muni.fi.pb175.regsys.storage.RaceRepository;
 import cz.muni.fi.pb175.regsys.storage.db.SQLiteDatabaseManager;
 import cz.muni.fi.pb175.regsys.storage.repository.DogRepository;
+import cz.muni.fi.pb175.regsys.storage.repository.RaceRepository;
 import cz.muni.fi.pb175.regsys.storage.repository.UserRepository;
 import cz.muni.fi.pb175.regsys.util.StringUtil;
 import javafx.application.Application;
@@ -42,21 +42,22 @@ import java.time.Period;
 import java.util.List;
 import java.util.Optional;
 
+import static cz.muni.fi.pb175.regsys.gui.Styles.getHeaderButton;
 import static cz.muni.fi.pb175.regsys.util.StringUtil.toStringNullable;
 
 public class Main extends Application {
     /* TODO?
         context menus, tooltips */
 
-    private static final User ADMIN_USER = new User("Admin", "ADMIN123"); // fixme
+    private static final User ADMIN_USER = new User("Admin", "ADMIN123");
 
     private static final String LOGIN_BUTTON_TEXT = "Přihlášení/Registrace";
 
-    private final Button logOutButton = Styles.getHeaderButton("Odhlášení");
-    private final Button logInButton = Styles.getHeaderButton(LOGIN_BUTTON_TEXT);
-    private final Button dogRegButton = Styles.getHeaderButton("Zaregistrovat psa");
-    private final Button raceRegButton = Styles.getHeaderButton("Přidat závod");
-    private final Button manageUsersButton = Styles.getHeaderButton("Spravovat uživatelské účty");
+    private final Button logOutButton = getHeaderButton("Odhlášení");
+    private final Button logInButton = getHeaderButton(LOGIN_BUTTON_TEXT);
+    private final Button dogRegButton = getHeaderButton("Zaregistrovat psa");
+    private final Button raceRegButton = getHeaderButton("Přidat závod");
+    private final Button manageUsersButton = getHeaderButton("Spravovat uživatelské účty");
 
     private final Label currentUserLabel = new Label();
 
@@ -64,7 +65,7 @@ public class Main extends Application {
     private final ObservableList<Race> observableRacesList = FXCollections.observableArrayList();
 
     private UserRepository userBase;
-    private DogRepository dogRepository; // todo?: make EntityRepository<Dog/...>
+    private DogRepository dogRepository;
     private RaceRepository raceRepository;
 
     private User currentUser = null;
@@ -130,7 +131,7 @@ public class Main extends Application {
 
     private void showRaceFormDialog() {
         new RaceFormDialog().showAndWait().ifPresent(e -> {
-            raceRepository.addEntity(e);
+            raceRepository.add(e);
             updateRacesTable();
         });
     }
@@ -154,13 +155,12 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) {
         try {
-            raceRepository = RaceRepository.load(); // fixme
-
             SQLiteDatabaseManager.createProductionInstance().initSchema();
 
             // 2) Construct DAOs
             userBase = new UserRepository();
             dogRepository = new DogRepository();
+            raceRepository = new RaceRepository();
 
             // 3) Load initial data into your ObservableList
             observableDogsList.setAll(dogRepository.findAll());
@@ -205,7 +205,16 @@ public class Main extends Application {
         stage.show();
 
         stage.setOnCloseRequest(e -> {
-            raceRepository.serialize();
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+            a.setTitle("Opustit");
+            a.setHeaderText("Jste si jisti?");
+            a.setGraphic(new Label("?"));
+
+            Optional<ButtonType> ob = a.showAndWait();
+            ob.ifPresent(type -> {
+                if (type != ButtonType.OK)
+                    e.consume();
+            });
         });
     }
 
@@ -214,7 +223,7 @@ public class Main extends Application {
     }
 
     private void updateRacesTable() {
-        observableRacesList.setAll(raceRepository.getEntities());
+        observableRacesList.setAll(raceRepository.findAll());
     }
 
     private TableView<Dog> getDogTable() {
@@ -244,10 +253,9 @@ public class Main extends Application {
 
     private TableView<Race> getRacesTable() {
         EntityTable<Race> table = new EntityTable<>(observableRacesList,
-                List.of(new Pair<>("Název", Race::getName),
-                        new Pair<>("Datum", race -> toStringNullable(race.getDate())),
-                        new Pair<>("Výherce", race ->
-                                toStringNullable(race.getWinner().orElse(null), "Zatím nikdo"))
+                List.of(new Pair<>("Název", Race::name),
+                        new Pair<>("Datum", race -> toStringNullable(race.date())),
+                        new Pair<>("Výherce", race -> toStringNullable(race.winner(), "Zatím nikdo"))
                 ));
         table.setItems(observableRacesList);
         updateRacesTable();
@@ -264,8 +272,8 @@ public class Main extends Application {
             if (maybeRace.isEmpty())
                 return;
 
-            raceRepository.removeEntity(clicked::equals);
-            raceRepository.addEntity(maybeRace.get());
+            raceRepository.deleteIfPresent(clicked);
+            raceRepository.add(maybeRace.get());
             updateRacesTable();
         });
 

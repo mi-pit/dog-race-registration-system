@@ -9,9 +9,9 @@ import static cz.muni.fi.pb175.regsys.util.StringUtil.toStringNullable;
 public class RaceDecorator extends Decorator {
     public RaceDecorator(Race race) {
         super(new String[][]{
-                {"Název", "'" + race.getName() + "'"},
-                {"Datum konání", race.getDate().format(DateTimeFormatter.ISO_DATE)},
-                {"Výherce", toStringNullable(race.getWinner().orElse(null), "(není)")}
+                {"Název", "'" + race.name() + "'"},
+                {"Datum konání", race.date().format(DateTimeFormatter.ISO_DATE)},
+                {"Výherce", toStringNullable(race.winner(), "(není)")}
         });
     }
 }

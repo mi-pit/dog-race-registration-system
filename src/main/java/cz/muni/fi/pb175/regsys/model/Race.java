@@ -3,40 +3,21 @@ package cz.muni.fi.pb175.regsys.model;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
-import java.util.Optional;
 
-public class Race implements Serializable {
-    private String name;        // May not be null
-    private LocalDate date;     // May be null, usually isn't
-    private Dog winner = null;  // Is usually null
-
-    public Race(String name, LocalDate date) {
-        this.name = Objects.requireNonNull(name, "Race name must not be null");
+public record Race(Long id, String name, LocalDate date, Dog winner) implements Serializable {
+    public Race(Long id, String name, LocalDate date, Dog winner) {
+        this.id = id;
+        this.name = Objects.requireNonNull(name);
         this.date = date;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Optional<Dog> getWinner() {
-        return Optional.ofNullable(winner);
-    }
-
-    public void setWinner(Dog winner) {
         this.winner = winner;
     }
 
-    public LocalDate getDate() {
-        return date;
+    public Race(String name, LocalDate date, Dog winner) {
+        this(null, name, date, winner);
     }
 
-    public void setDate(LocalDate date) {
-        this.date = date;
+    public Race(String name, LocalDate date) {
+        this(name, date, null);
     }
 
     @Override
@@ -55,13 +36,13 @@ public class Race implements Serializable {
         if (object == null || getClass() != object.getClass())
             return false;
         Race race = (Race) object;
-        return Objects.equals(getName(), race.getName())
-                && Objects.equals(getDate(), race.getDate())
-                && Objects.equals(getWinner(), race.getWinner());
+        return Objects.equals(name, race.name())
+                && Objects.equals(date, race.date())
+                && Objects.equals(winner, race.winner);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getName(), getDate(), getWinner());
+        return Objects.hash(name, date, winner);
     }
 }

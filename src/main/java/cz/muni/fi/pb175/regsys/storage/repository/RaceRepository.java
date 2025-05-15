@@ -1,0 +1,74 @@
+package cz.muni.fi.pb175.regsys.storage.repository;
+
+import cz.muni.fi.pb175.regsys.model.Dog;
+import cz.muni.fi.pb175.regsys.model.Race;
+import cz.muni.fi.pb175.regsys.storage.JdbcRepository;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+public class RaceRepository extends JdbcRepository<Race> {
+    private final DogRepository dogRepo = new DogRepository();
+
+    @Override
+    protected String tableName() {
+        return "races";
+    }
+
+    @Override
+    protected Race mapRow(ResultSet rs) throws SQLException {
+        long id = rs.getLong("id");
+        String name = rs.getString("name");
+        String dateStr = rs.getString("date");
+        LocalDate date = dateStr != null ? LocalDate.parse(dateStr) : null;
+
+        long winnerId = rs.getLong("winner_id");
+        Dog winner = rs.wasNull()
+                ? null
+                : dogRepo.findById(winnerId);
+
+        return new Race(id, name, date, winner);
+    }
+
+    @Override
+    protected String insertSql() {
+        return """
+                INSERT INTO races(name, date, winner_id)
+                VALUES (?, ?, ?)
+                """;
+    }
+
+    @Override
+    protected void fillInsert(PreparedStatement ps, Race race) throws SQLException {
+        ps.setString(1, race.name());
+        // date may be null
+        if (race.date() != null) {
+            ps.setString(2, race.date().toString());
+        } else {
+            ps.setNull(2, Types.VARCHAR);
+        }
+        // winner may be null
+        if (race.winner() != null) {
+            ps.setLong(3, race.winner().id());
+        } else {
+            ps.setNull(3, Types.INTEGER);
+        }
+    }
+
+    public Optional<Race> find(Race race) {
+        List<Race> races = super.findAll();
+        return races.stream().filter(race::equals).findAny();
+    }
+
+    public void deleteIfPresent(Race race) {
+        Optional<Race> maybeRace = find(race);
+        if (maybeRace.isEmpty())
+            return;
+        super.deleteById(maybeRace.get().id());
+    }
+}

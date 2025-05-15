@@ -45,6 +45,19 @@ public class DogRepository extends JdbcRepository<Dog> {
         ps.setString(5, d.race());
     }
 
+    public Dog findById(long id) {
+        String sql = "SELECT * FROM dogs WHERE id = ?";
+        try (var conn = dbManager.getConnection();
+             var ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            try (var rs = ps.executeQuery()) {
+                return rs.next() ? mapRow(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void deleteByName(String name) {
         String sql = "DELETE FROM dogs WHERE name = ?";
         try (var conn = dbManager.getConnection();

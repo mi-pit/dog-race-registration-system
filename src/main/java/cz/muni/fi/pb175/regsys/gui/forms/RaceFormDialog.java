@@ -34,8 +34,8 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
         addFields(new Pair<>(DATE_FIELD_NAME, datePicker));
 
         if (race != null) {
-            nameField.setText(race.getName());
-            datePicker.setValue(race.getDate());
+            nameField.setText(race.name());
+            datePicker.setValue(race.date());
             // TODO: set winner
         }
 

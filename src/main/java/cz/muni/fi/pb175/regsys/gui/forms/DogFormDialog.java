@@ -13,10 +13,12 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Alert;
 import javafx.util.Pair;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -60,7 +62,21 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
 
             getDialogPane().getButtonTypes().add(REMOVE_BUTTON_TYPE);
             Button removeButton = lookupButton(REMOVE_BUTTON_TYPE);
-            removeButton.setOnAction(e -> dogs.deleteById(dog.id()));
+            removeButton.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.REMOVE_BUTTON_COLOR)
+                    + Styles.getColorStyle(Styles.StyleGround.FORE, Styles.REMOVE_BUTTON_COLOR.invert()));
+            removeButton.setOnAction(e -> {
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                alert.setTitle("Smazání pca");
+                alert.setHeaderText("Jste si jisti?");
+                Optional<ButtonType> opt = alert.showAndWait();
+                if (opt.isEmpty())
+                    return;
+
+                if (opt.get() == ButtonType.OK) {
+                    System.out.println("Removing dog");
+                    dogs.deleteByName(dog.name());
+                }
+            });
         }
 
         List<Property<?>> properties =
@@ -68,6 +84,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
                         .map(textField -> (Property<?>) textField.textProperty())
                         .collect(Collectors.toList());
         properties.add(sizeComboBox.valueProperty());
+        properties.add(birthDatePicker.valueProperty());
 
         setButtonEnabling(List.of(registerButton), properties,
                 () -> {

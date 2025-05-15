@@ -28,6 +28,8 @@ public final class Styles {
 
     public static final Color DEF_BORDER_COLOR = Color.grayRgb(0x20);
 
+    public static final Color REMOVE_BUTTON_COLOR = Color.rgb(0xD0, 0x50, 0x50);
+
     public static final Border INSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0);
     public static final Border OUTSIDE_BORDER = getBorder(DEF_BORDER_COLOR, 0, new BorderWidths(2));
 

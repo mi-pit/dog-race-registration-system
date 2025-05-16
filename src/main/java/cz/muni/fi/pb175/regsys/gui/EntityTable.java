@@ -18,7 +18,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class EntityTable<T> extends TableView<T> {
-    private static final ImageView CROSS_LABEL = new ImageView(new Image("/X_icon.png"));
+    private static final int ICON_SIZE = 15;
+    private static final ImageView CROSS_LABEL = new ImageView(
+            new Image("/X_icon.png", ICON_SIZE, ICON_SIZE, true, true));
 
     private Consumer<T> showItemFunction = null;
     private Consumer<T> itemDeleter = null;

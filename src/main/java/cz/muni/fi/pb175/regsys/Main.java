@@ -5,10 +5,10 @@ import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.gui.entity.EntityWindow;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.DogDecorator;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.RaceDecorator;
-import cz.muni.fi.pb175.regsys.gui.entity.decorators.UserDecorator;
 import cz.muni.fi.pb175.regsys.gui.forms.DogFormDialog;
 import cz.muni.fi.pb175.regsys.gui.forms.LoginFormDialog;
 import cz.muni.fi.pb175.regsys.gui.forms.RaceFormDialog;
+import cz.muni.fi.pb175.regsys.gui.forms.UserFormDialog;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.model.User;
@@ -26,6 +26,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
@@ -232,17 +233,33 @@ public class Main extends Application {
                         new Pair<>("Rasa", Dog::race),
                         new Pair<>("Věk", dog -> String.valueOf(
                                 Period.between(dog.birthDate(), LocalDate.now()).getYears()))
-                )
+                ),
+                dog -> {
+                    assert dog == null || dog.owner() != null;
+                    return ADMIN_USER.equals(currentUser) || (dog != null && dog.owner().equals(currentUser));
+                }
         );
         updateDogsTable();
 
-        table.setOnDoubleClick(clicked -> {
+        table.setShowItemFunction(clicked -> {
+            if (clicked /* somehow */ == null)
+                return;
+
             if (!clicked.owner().equals(currentUser) && !ADMIN_USER.equals(currentUser)) {
                 new EntityWindow("Pes", new DogDecorator(clicked), EntityWindow.Entity.DOG).showAndWait();
                 return;
             }
 
             showDogFormDialog(clicked);
+        });
+
+        table.setItemDeleter(clicked -> {
+            if ((!clicked.owner().equals(currentUser) && !ADMIN_USER.equals(currentUser))
+                    || !getUserConfirmation())
+                return;
+
+            dogRepository.deleteByName(clicked.name());
+            updateDogsTable();
         });
 
         return table;
@@ -253,12 +270,14 @@ public class Main extends Application {
                 List.of(new Pair<>("Název", Race::name),
                         new Pair<>("Datum", race -> toStringNullable(race.date())),
                         new Pair<>("Výherce", race -> toStringNullable(race.winner(), "Zatím nikdo"))
-                ));
+                ),
+                r -> ADMIN_USER.equals(currentUser)
+        );
         table.setItems(observableRacesList);
         updateRacesTable();
 
-        table.setOnDoubleClick(clicked -> {
-            if (currentUser == null || !currentUser.equals(ADMIN_USER)) {
+        table.setShowItemFunction(clicked -> {
+            if (!ADMIN_USER.equals(currentUser)) {
                 new EntityWindow("Závod", new RaceDecorator(clicked), EntityWindow.Entity.RACE)
                         .showAndWait();
                 return;
@@ -271,6 +290,14 @@ public class Main extends Application {
 
             raceRepository.deleteIfPresent(clicked);
             raceRepository.add(maybeRace.get());
+            updateRacesTable();
+        });
+
+        table.setItemDeleter(item -> {
+            if (!ADMIN_USER.equals(currentUser) || !getUserConfirmation())
+                return;
+
+            raceRepository.deleteIfPresent(item);
             updateRacesTable();
         });
 

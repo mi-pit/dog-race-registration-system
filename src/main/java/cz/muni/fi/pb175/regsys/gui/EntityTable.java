@@ -1,10 +1,16 @@
 package cz.muni.fi.pb175.regsys.gui;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ObservableList;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.util.Pair;
 
 import java.util.List;
@@ -12,10 +18,14 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class EntityTable<T> extends TableView<T> {
-    private Consumer<T> doubleClickFunc = null;
+    private static final ImageView CROSS_LABEL = new ImageView(new Image("/X_icon.png"));
+
+    private Consumer<T> showItemFunction = null;
+    private Consumer<T> itemDeleter = null;
 
     public EntityTable(ObservableList<T> ls,
-                       List<Pair<String, Function<T, String>>> columnValueGetter) {
+                       List<Pair<String, Function<T, String>>> columnValueGetter,
+                       Function<T, Boolean> canDeleteFunction) {
         setItems(ls);
 
         for (var pair : columnValueGetter) {
@@ -25,19 +35,35 @@ public class EntityTable<T> extends TableView<T> {
             getColumns().add(col);
         }
 
-        setRowFactory(tv -> {
-            TableRow<T> row = new TableRow<>();
-            row.setOnMouseClicked(event -> {
-                if (event.getClickCount() == 2 && !row.isEmpty() && doubleClickFunc != null) {
-                    T item = row.getItem();
-                    doubleClickFunc.accept(item);
-                }
-            });
-            return row;
+        setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2 && showItemFunction != null) {
+                showItemFunction.accept(getSelectionModel().getSelectedItem());
+            }
         });
+        setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER && showItemFunction != null) {
+                showItemFunction.accept(getSelectionModel().getSelectedItem());
+            }
+        });
+
+        MenuItem deleteItemMenuItem = new MenuItem("Smazat");
+        deleteItemMenuItem.setOnAction(e -> itemDeleter.accept(getSelectionModel().getSelectedItem()));
+        deleteItemMenuItem.setGraphic(CROSS_LABEL); // fixme
+
+        BooleanBinding canDelete = Bindings.createBooleanBinding(
+                () -> canDeleteFunction.apply(getSelectionModel().getSelectedItem()),
+                getSelectionModel().selectedItemProperty()
+        );
+        deleteItemMenuItem.disableProperty().bind(canDelete.not());
+
+        setContextMenu(new ContextMenu(deleteItemMenuItem));
     }
 
-    public void setOnDoubleClick(Consumer<T> f) {
-        doubleClickFunc = f;
+    public void setShowItemFunction(Consumer<T> showItemFunction) {
+        this.showItemFunction = showItemFunction;
+    }
+
+    public void setItemDeleter(Consumer<T> itemDeleter) {
+        this.itemDeleter = itemDeleter;
     }
 }

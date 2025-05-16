@@ -154,19 +154,45 @@ public class Main extends Application {
     }
 
     private void showUserManagementDialog() {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Uživatelé");
-        alert.getDialogPane().getStylesheets().add(Styles.STYLESHEET);
+        Dialog<Void> showUsersDialog = new Dialog<>();
+        showUsersDialog.setTitle("Uživatelé");
+        showUsersDialog.setHeaderText("Správa uživatelských účtů");
+        showUsersDialog.getDialogPane().getStylesheets().add(Styles.STYLESHEET);
+        showUsersDialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
-        final EntityTable<User> table = new EntityTable<>(
-                FXCollections.observableArrayList(userBase.findAll()),
-                List.of(new Pair<>("Jméno", User::getName))
-        );
-        table.setOnDoubleClick(user ->
-                new EntityWindow("Uživatel", new UserDecorator(user), EntityWindow.Entity.USER).show());
+        List<User> usersWithoutAdmin = userBase.findAll().stream().filter(u -> !ADMIN_USER.equals(u)).toList();
+        ListView<User> listView = new ListView<>(FXCollections.observableArrayList(usersWithoutAdmin));
+        showUsersDialog.getDialogPane().setContent(listView);
 
-        alert.getDialogPane().setContent(table);
-        alert.show();
+        listView.setOnMouseClicked(event -> {
+            if (event.getClickCount() != 2)
+                return;
+
+            User selected = listView.getSelectionModel().getSelectedItem();
+            if (selected == null)
+                return;
+
+            UserFormDialog editUserDialog = new UserFormDialog(selected);
+            Optional<Optional<User>> optoptUser = editUserDialog.showAndWait();
+            if (optoptUser.isEmpty()) // cancel button was pressed
+                return;
+
+            Optional<User> optUser = optoptUser.get();
+            if (optUser.isEmpty()) { // delete button was pressed
+                if (dogRepository.findAll().stream().anyMatch(d -> d.owner().equals(selected))) {
+                    showAlert(Alert.AlertType.ERROR, "Nelze smazat", "Uživatel vlastní psy.");
+                    return;
+                }
+                userBase.deleteById(selected.getId());
+            } else {
+                userBase.updateUser(selected, optUser.get());
+            }
+
+            listView.getItems().setAll(userBase.findAll().stream().filter(u -> !ADMIN_USER.equals(u)).toList());
+            updateDogsTable();
+        });
+
+        showUsersDialog.showAndWait();
     }
 
     @Override

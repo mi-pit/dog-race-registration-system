@@ -5,7 +5,8 @@ import java.util.Objects;
 
 public class User implements Serializable {
     private final String name;
-    private Long id = null;
+    private final Long id;
+
     private long passwordHash;
 
     public User(Long id, String name, long passwordHash) {
@@ -17,6 +18,13 @@ public class User implements Serializable {
     public User(String name, String password) {
         this.name = name;
         passwordHash = password.hashCode();
+        id = null;
+    }
+
+    public User(String name, long passwordHash) {
+        this.name = name;
+        this.passwordHash = passwordHash;
+        id = null;
     }
 
     public Long getId() {

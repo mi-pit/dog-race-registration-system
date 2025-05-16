@@ -59,4 +59,29 @@ public class UserRepository extends JdbcRepository<User> {
             throw new RuntimeException(e);
         }
     }
+
+    public void updateUser(User oldUser, User newUser) {
+        String sql = """
+                UPDATE users
+                   SET username = ?,
+                       passwordHash = ?
+                 WHERE id = ?
+                """;
+
+        try (var conn = dbManager.getConnection();
+             var ps = conn.prepareStatement(sql)) {
+            ps.setString(1, newUser.getName());
+            ps.setLong(2, newUser.getPasswordHash());
+            ps.setLong(3, oldUser.getId());
+
+            int updated = ps.executeUpdate();
+            if (updated != 1) {
+                throw new IllegalStateException(
+                        "Expected to update 1 row for user id=" + oldUser.getId() + " but updated " + updated);
+            }
+            System.out.printf("Updated %s -> %s\n", oldUser.getName(), newUser.getName());
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

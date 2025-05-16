@@ -151,18 +151,6 @@ public final class Styles {
     }
 
     /**
-     * Creates a new Border object with a set color and corner radius<br>
-     * Default width
-     *
-     * @param rgb    Color of the new border
-     * @param radius Corner radius for the border
-     * @return A new Border object
-     */
-    public static Border getBorder(Color rgb, double radius) {
-        return getBorder(rgb, radius, BorderWidths.DEFAULT);
-    }
-
-    /**
      * Creates a new Border object with a set color, corner radius and width
      *
      * @param rgb    Color of the new border

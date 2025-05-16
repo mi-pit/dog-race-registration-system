@@ -2,7 +2,6 @@ package cz.muni.fi.pb175.regsys.storage.repository;
 
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
-import cz.muni.fi.pb175.regsys.storage.JdbcRepository;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

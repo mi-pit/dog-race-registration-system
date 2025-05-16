@@ -1,4 +1,4 @@
-package cz.muni.fi.pb175.regsys.storage;
+package cz.muni.fi.pb175.regsys.storage.repository;
 
 import cz.muni.fi.pb175.regsys.storage.db.SQLiteDatabaseManager;
 

@@ -1,5 +1,6 @@
 package cz.muni.fi.pb175.regsys.gui.forms;
 
+import cz.muni.fi.pb175.regsys.Main;
 import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.DogSize;
@@ -7,19 +8,16 @@ import cz.muni.fi.pb175.regsys.model.User;
 import cz.muni.fi.pb175.regsys.storage.repository.DogRepository;
 import cz.muni.fi.pb175.regsys.util.ControlUtils;
 import javafx.beans.property.Property;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.util.Pair;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -60,18 +58,10 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
 
             getDialogPane().getButtonTypes().add(REMOVE_BUTTON_TYPE);
             Button removeButton = lookupButton(REMOVE_BUTTON_TYPE);
-            removeButton.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.REMOVE_BUTTON_COLOR)
-                    + Styles.getColorStyle(Styles.StyleGround.FORE, Styles.REMOVE_BUTTON_COLOR.invert()));
-            removeButton.setOnAction(e -> {
-                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-                alert.setTitle("Smazání pca");
-                alert.setHeaderText("Jste si jisti?");
-                alert.getDialogPane().setContent(new Label(dog.name()));
-                Optional<ButtonType> opt = alert.showAndWait();
-                if (opt.isEmpty())
-                    return;
+            removeButton.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.REMOVE_BUTTON_COLOR));
 
-                if (opt.get() == ButtonType.OK) {
+            removeButton.setOnAction(e -> {
+                if (Main.getUserConfirmation()) {
                     System.out.println("Removing dog");
                     dogs.deleteByName(dog.name());
                 }

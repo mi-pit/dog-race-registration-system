@@ -95,6 +95,20 @@ public class Main extends Application {
         alert.showAndWait();
     }
 
+    public static boolean getUserConfirmation() {
+        return getUserConfirmation("Jste si jisti?", "Tuto operaci nelze vrátit");
+    }
+
+    public static boolean getUserConfirmation(String title, String headerText) {
+        System.out.println("Getting user confirmation");
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.getDialogPane().getStylesheets().add(Styles.STYLESHEET);
+        alert.setTitle(title);
+        alert.setHeaderText(headerText);
+        Optional<ButtonType> optType = alert.showAndWait();
+        return optType.isPresent() && optType.get() == ButtonType.OK;
+    }
+
     private void setCurrentUser(User newCurrentUser) {
         currentUser = newCurrentUser;
         if (currentUser != null) {
@@ -124,7 +138,8 @@ public class Main extends Application {
                 ? new DogFormDialog(currentUser, dogRepository)
                 : new DogFormDialog(dog, dogRepository);
         dialog.showAndWait().ifPresent(d -> {
-            dogRepository.deleteByName(d.name());
+            if (dog != null)
+                dogRepository.deleteByName(dog.name());
             dogRepository.add(d);
         });
         updateDogsTable();
@@ -158,12 +173,10 @@ public class Main extends Application {
         try {
             SQLiteDatabaseManager.createProductionInstance().initSchema();
 
-            // 2) Construct DAOs
             userBase = new UserRepository();
             dogRepository = new DogRepository();
             raceRepository = new RaceRepository();
 
-            // 3) Load initial data into your ObservableList
             observableDogsList.setAll(dogRepository.findAll());
 
             setCurrentUser(null);
@@ -177,13 +190,7 @@ public class Main extends Application {
     private void showMainStage(Stage stage) {
         logInButton.setOnAction(e -> showLoginDialog());
         logOutButton.setOnAction(e -> {
-            Alert confirmationAlert = new Alert(Alert.AlertType.CONFIRMATION);
-            confirmationAlert.setTitle("Potvrzení");
-            confirmationAlert.setHeaderText("Jste si jisti?");
-            confirmationAlert.setContentText("Budete odhlášeni");
-
-            Optional<ButtonType> res = confirmationAlert.showAndWait();
-            if (res.isPresent() && res.get() == ButtonType.OK)
+            if (getUserConfirmation("Jste si jisti?", "Budete odhlášeni"))
                 setCurrentUser(null);
         });
         dogRegButton.setOnAction(e -> showDogFormDialog(null));

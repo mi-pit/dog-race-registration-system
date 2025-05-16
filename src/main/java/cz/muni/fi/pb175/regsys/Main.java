@@ -113,7 +113,7 @@ public class Main extends Application {
     private void setCurrentUser(User newCurrentUser) {
         currentUser = newCurrentUser;
         if (currentUser != null) {
-            currentUserLabel.setText(currentUser.getName());
+            currentUserLabel.setText(currentUser.name());
             logOutButton.setDisable(false);
             logInButton.setText("Změnit uživatele");
         } else {
@@ -183,7 +183,7 @@ public class Main extends Application {
                     showAlert(Alert.AlertType.ERROR, "Nelze smazat", "Uživatel vlastní psy.");
                     return;
                 }
-                userBase.deleteById(selected.getId());
+                userBase.deleteById(selected.id());
             } else {
                 userBase.updateUser(selected, optUser.get());
             }
@@ -254,7 +254,7 @@ public class Main extends Application {
         EntityTable<Dog> table = new EntityTable<>(observableDogsList,
                 List.of(
                         new Pair<>("Jméno", Dog::name),
-                        new Pair<>("Vlastník", dog -> dog.owner().getName()),
+                        new Pair<>("Vlastník", dog -> dog.owner().name()),
                         new Pair<>("Velikost", dog -> dog.size().displayName()),
                         new Pair<>("Rasa", Dog::race),
                         new Pair<>("Věk", dog -> String.valueOf(

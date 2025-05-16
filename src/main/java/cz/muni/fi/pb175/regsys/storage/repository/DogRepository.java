@@ -38,7 +38,7 @@ public class DogRepository extends JdbcRepository<Dog> {
     @Override
     protected void fillInsert(PreparedStatement ps, Dog d) throws SQLException {
         ps.setString(1, d.name());
-        ps.setLong(2, d.owner().getId());
+        ps.setLong(2, d.owner().id());
         ps.setString(3, d.birthDate().toString());
         ps.setString(4, d.size().name());
         ps.setString(5, d.race());

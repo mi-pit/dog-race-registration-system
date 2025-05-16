@@ -29,7 +29,7 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
         addFields(NAME_FIELD_NAME);
         final TextField nameField = (TextField) fields.get(NAME_FIELD_NAME).getValue();
 
-        DatePicker datePicker = ControlUtils.getFormDatePicker(DATE_FIELD_NAME);
+        final DatePicker datePicker = ControlUtils.getFormDatePicker(DATE_FIELD_NAME);
         addFields(new Pair<>(DATE_FIELD_NAME, datePicker));
 
         if (race != null) {

@@ -18,7 +18,7 @@ public class UserFormDialog extends EntityFormDialog<Optional<User>> {
         super("Uživatel", "Správa účtů",
                 new ButtonType[]{CANCEL_BUTTON_TYPE, CONFIRM_BUTTON_TYPE, DELETE_BUTTON_TYPE});
 
-        TextField field = new TextField(user.getName());
+        TextField field = new TextField(user.name());
         addFields(new Pair<>("Jméno", field));
 
         Button deleteButton = lookupButton(DELETE_BUTTON_TYPE);
@@ -29,7 +29,7 @@ public class UserFormDialog extends EntityFormDialog<Optional<User>> {
                 List.of(field.textProperty()),
                 () -> {
                     String text = Styles.getTextFieldString(field);
-                    return !text.isBlank() && !text.equals(user.getName());
+                    return !text.isBlank() && !text.equals(user.name());
                 }
         );
 
@@ -41,7 +41,7 @@ public class UserFormDialog extends EntityFormDialog<Optional<User>> {
             if (type == DELETE_BUTTON_TYPE)
                 return Optional.empty();
 
-            return Optional.of(new User(Styles.getTextFieldString(field), user.getPasswordHash()));
+            return Optional.of(new User(Styles.getTextFieldString(field), user.passwordHash()));
         });
     }
 }

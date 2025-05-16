@@ -3,48 +3,25 @@ package cz.muni.fi.pb175.regsys.model;
 import java.io.Serializable;
 import java.util.Objects;
 
-public class User implements Serializable {
-    private final String name;
-    private final Long id;
-
-    private long passwordHash;
-
+public record User(Long id, String name, long passwordHash) implements Serializable {
     public User(Long id, String name, long passwordHash) {
         this.id = id;
-        this.name = name;
+        this.name = Objects.requireNonNull(name);
         this.passwordHash = passwordHash;
+        if (passwordHash == 0)
+            System.out.printf("Suspicious password hash: %d", passwordHash);
     }
 
     public User(String name, String password) {
-        this.name = name;
-        passwordHash = password.hashCode();
-        id = null;
+        this(null, name, password.hashCode());
     }
 
     public User(String name, long passwordHash) {
-        this.name = name;
-        this.passwordHash = passwordHash;
-        id = null;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public long getPasswordHash() {
-        return passwordHash;
+        this(null, name, passwordHash);
     }
 
     public boolean verifyPassword(String password) {
         return passwordHash == password.hashCode();
-    }
-
-    public void changePassword(String password) {
-        passwordHash = password.hashCode();
     }
 
     @Override
@@ -55,12 +32,12 @@ public class User implements Serializable {
             return false;
 
         User user = (User) o;
-        return Objects.equals(getName(), user.getName());
+        return Objects.equals(name, user.name());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getName());
+        return Objects.hash(name);
     }
 
     @Override

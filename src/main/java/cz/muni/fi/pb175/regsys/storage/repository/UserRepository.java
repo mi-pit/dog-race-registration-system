@@ -29,8 +29,8 @@ public class UserRepository extends JdbcRepository<User> {
 
     @Override
     protected void fillInsert(PreparedStatement ps, User u) throws SQLException {
-        ps.setString(1, u.getName());
-        ps.setLong(2, u.getPasswordHash());
+        ps.setString(1, u.name());
+        ps.setLong(2, u.passwordHash());
     }
 
     public User findByName(String username) {
@@ -69,16 +69,16 @@ public class UserRepository extends JdbcRepository<User> {
 
         try (var conn = dbManager.getConnection();
              var ps = conn.prepareStatement(sql)) {
-            ps.setString(1, newUser.getName());
-            ps.setLong(2, newUser.getPasswordHash());
-            ps.setLong(3, oldUser.getId());
+            ps.setString(1, newUser.name());
+            ps.setLong(2, newUser.passwordHash());
+            ps.setLong(3, oldUser.id());
 
             int updated = ps.executeUpdate();
             if (updated != 1) {
                 throw new IllegalStateException(
-                        "Expected to update 1 row for user id=" + oldUser.getId() + " but updated " + updated);
+                        "Expected to update 1 row for user id=" + oldUser.id() + " but updated " + updated);
             }
-            System.out.printf("Updated %s -> %s\n", oldUser.getName(), newUser.getName());
+            System.out.printf("Updated \"%s\" -> %s%n", oldUser.name(), newUser.name());
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

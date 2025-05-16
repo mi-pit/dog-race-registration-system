@@ -8,7 +8,7 @@ public class DogDecorator extends Decorator {
     public DogDecorator(Dog dog) {
         super(new String[][]{
                 {"Jméno", dog.name()},
-                {"Vlastník", dog.owner().getName()},
+                {"Vlastník", dog.owner().name()},
                 {"Datum narození", dog.birthDate().format(DateTimeFormatter.ISO_DATE)},
                 {"Velikost", dog.size().displayName()},
                 {"Rasa", dog.race()}

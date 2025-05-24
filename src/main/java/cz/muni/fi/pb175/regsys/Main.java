@@ -25,6 +25,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Tab;
@@ -52,20 +53,24 @@ public class Main extends Application {
 
     private static final User ADMIN_USER = new User("Admin", "ADMIN123");
 
-    private static final String LOGIN_BUTTON_TEXT = "Přihlášení/Registrace";
+    private static final String LOGIN_PROMPT_TEXT = "Přihlášení/Registrace";
 
     private final Button logOutButton = getHeaderButton("Odhlášení");
-    private final Button logInButton = getHeaderButton(LOGIN_BUTTON_TEXT);
+    private final Button logInButton = getHeaderButton(LOGIN_PROMPT_TEXT);
     private final Button dogRegButton = getHeaderButton("Zaregistrovat psa");
+    /* these two are only visible to ADMIN_USER */
     private final Button raceRegButton = getHeaderButton("Přidat závod");
     private final Button manageUsersButton = getHeaderButton("Spravovat uživatelské účty");
 
+    /* shows who (if anyone) is currently logged in */
     private final Label currentUserLabel = new Label();
 
+    /* "cache" for tables */
     private final ObservableList<Dog> observableDogsList = FXCollections.observableArrayList();
     private final ObservableList<Race> observableRacesList = FXCollections.observableArrayList();
 
-    private UserRepository userBase;
+    /* Repositories "connected" to the database */
+    private UserRepository userRepository;
     private DogRepository dogRepository;
     private RaceRepository raceRepository;
 
@@ -119,14 +124,14 @@ public class Main extends Application {
         } else {
             currentUserLabel.setText("");
             logOutButton.setDisable(true);
-            logInButton.setText(LOGIN_BUTTON_TEXT);
+            logInButton.setText(LOGIN_PROMPT_TEXT);
         }
         raceRegButton.setVisible(ADMIN_USER.equals(newCurrentUser));
         manageUsersButton.setVisible(ADMIN_USER.equals(newCurrentUser));
     }
 
     private void showLoginDialog() {
-        new LoginFormDialog(userBase).showAndWait().ifPresent(this::setCurrentUser);
+        new LoginFormDialog(userRepository).showAndWait().ifPresent(this::setCurrentUser);
     }
 
     private void showDogFormDialog(Dog dog) {
@@ -157,12 +162,14 @@ public class Main extends Application {
         Dialog<Void> showUsersDialog = new Dialog<>();
         showUsersDialog.setTitle("Uživatelé");
         showUsersDialog.setHeaderText("Správa uživatelských účtů");
-        showUsersDialog.getDialogPane().getStylesheets().add(Styles.STYLESHEET);
-        showUsersDialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
-        List<User> usersWithoutAdmin = userBase.findAll().stream().filter(u -> !ADMIN_USER.equals(u)).toList();
+        DialogPane pane = showUsersDialog.getDialogPane();
+        pane.getStylesheets().add(Styles.STYLESHEET);
+        pane.getButtonTypes().add(ButtonType.CLOSE);
+
+        List<User> usersWithoutAdmin = userRepository.findAll().stream().filter(u -> !ADMIN_USER.equals(u)).toList();
         ListView<User> listView = new ListView<>(FXCollections.observableArrayList(usersWithoutAdmin));
-        showUsersDialog.getDialogPane().setContent(listView);
+        pane.setContent(listView);
 
         listView.setOnMouseClicked(event -> {
             if (event.getClickCount() != 2)
@@ -183,12 +190,12 @@ public class Main extends Application {
                     showAlert(Alert.AlertType.ERROR, "Nelze smazat", "Uživatel vlastní psy.");
                     return;
                 }
-                userBase.deleteById(selected.id());
+                userRepository.deleteById(selected.id());
             } else {
-                userBase.updateUser(selected, optUser.get());
+                userRepository.updateUser(selected, optUser.get());
             }
 
-            listView.getItems().setAll(userBase.findAll().stream().filter(u -> !ADMIN_USER.equals(u)).toList());
+            listView.getItems().setAll(userRepository.findAll().stream().filter(u -> !ADMIN_USER.equals(u)).toList());
             updateDogsTable();
         });
 
@@ -200,7 +207,10 @@ public class Main extends Application {
         try {
             SQLiteDatabaseManager.createProductionInstance().initSchema();
 
-            userBase = new UserRepository();
+            userRepository = new UserRepository();
+            if (userRepository.findByName(ADMIN_USER.name()) == null)
+                userRepository.add(ADMIN_USER);
+
             dogRepository = new DogRepository();
             raceRepository = new RaceRepository();
 
@@ -252,8 +262,7 @@ public class Main extends Application {
 
     private TableView<Dog> setupDogTable() {
         EntityTable<Dog> table = new EntityTable<>(observableDogsList,
-                List.of(
-                        new Pair<>("Jméno", Dog::name),
+                List.of(new Pair<>("Jméno", Dog::name),
                         new Pair<>("Vlastník", dog -> dog.owner().name()),
                         new Pair<>("Velikost", dog -> dog.size().displayName()),
                         new Pair<>("Rasa", Dog::race),

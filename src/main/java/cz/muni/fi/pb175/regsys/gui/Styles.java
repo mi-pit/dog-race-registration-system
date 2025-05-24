@@ -35,10 +35,8 @@ public final class Styles {
 
     public static final int IMAGE_SIZE = 30;
 
-    /**
-     * Prevent instantiation
-     */
     private Styles() {
+        /* Prevent instantiation */
     }
 
     public static String getTextFieldString(TextField t) {
@@ -82,19 +80,6 @@ public final class Styles {
      * Creates a css style string to feed to the {@link Node#setStyle(String)}
      * functions to change the background color.<br>
      *
-     * @param r amount of red from 0 to 0xff (255)
-     * @param g amount of green from 0 to 0xff (255)
-     * @param b amount of blue from 0 to 0xff (255)
-     * @return A string with the style to set the background color
-     */
-    public static String getColorStyle(StyleGround ground, int r, int g, int b) {
-        return getColorStyle(ground, r, g, b, 0xff); // full opacity
-    }
-
-    /**
-     * Creates a css style string to feed to the {@link Node#setStyle(String)}
-     * functions to change the background color.<br>
-     *
      * @param rgb A Color
      * @return A string with the style to set the background color
      */
@@ -105,36 +90,6 @@ public final class Styles {
                 (int) (rgb.getBlue() * 0xff),
                 (int) (rgb.getOpacity() * 0xff)
         );
-    }
-
-    /**
-     * Offsets a color by ‹ r, g, b › amount. If the total value for a color
-     * would be greater than 0xff, sets that channel to exactly 0xff
-     *
-     * @param rgb Color to be offset
-     * @param r   amount of red from 0 to 0xff (255)
-     * @param g   amount of green from 0 to 0xff (255)
-     * @param b   amount of blue from 0 to 0xff (255)
-     * @return A new Color object with the new values
-     */
-    public static Color offsetColor(Color rgb, int r, int g, int b) {
-        r = Math.min((int) (rgb.getRed() * 0xff) + r, 0xff);
-        g = Math.min((int) (rgb.getGreen() * 0xff) + g, 0xff);
-        b = Math.min((int) (rgb.getBlue() * 0xff) + b, 0xff);
-
-        return Color.rgb(r, g, b);
-    }
-
-    /**
-     * Offsets a color by ‹ off › amount. If the total value for a color
-     * would be greater than 0xff, sets that channel to exactly 0xff
-     *
-     * @param rgb Color to be offset
-     * @param off amount of red, green and blue to offset by (from 0 to 0xff)
-     * @return A new Color object with the new values
-     */
-    public static Color offsetColor(Color rgb, int off) {
-        return offsetColor(rgb, off, off, off);
     }
 
     /**

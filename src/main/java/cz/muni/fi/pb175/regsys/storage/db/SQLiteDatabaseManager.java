@@ -9,11 +9,11 @@ import java.sql.Statement;
  * Manages an on‑disk SQLite database and its schema.
  */
 public class SQLiteDatabaseManager {
-    private static final String DB_FILE = "appdata.db";
-    public static final String JDBC_URL = "jdbc:sqlite:" + DB_FILE;
+    private final String jdbcUrl;
 
-    private SQLiteDatabaseManager() {
-        // private: use factory
+    // private: use factory
+    private SQLiteDatabaseManager(String file) {
+        jdbcUrl = "jdbc:sqlite:" + file;
     }
 
     /**
@@ -22,7 +22,17 @@ public class SQLiteDatabaseManager {
      * @return a new manager pointing at ./appdata.db
      */
     public static SQLiteDatabaseManager createProductionInstance() {
-        return new SQLiteDatabaseManager();
+        return createInstance("appdata.db");
+    }
+
+    /**
+     * Factory for production instance.
+     *
+     * @param dbFile file name
+     * @return a new manager pointing at file specified by param
+     */
+    public static SQLiteDatabaseManager createInstance(String dbFile) {
+        return new SQLiteDatabaseManager(dbFile);
     }
 
     /**
@@ -35,7 +45,7 @@ public class SQLiteDatabaseManager {
                 CREATE TABLE IF NOT EXISTS users (
                   id INTEGER PRIMARY KEY AUTOINCREMENT,
                   username TEXT NOT NULL UNIQUE,
-                  passwordHash INTEGER NOT NULL
+                  passwordHash TEXT NOT NULL
                 );
                 """;
 
@@ -59,7 +69,7 @@ public class SQLiteDatabaseManager {
                 );
                 """;
 
-        try (Connection conn = DriverManager.getConnection(JDBC_URL);
+        try (Connection conn = DriverManager.getConnection(jdbcUrl);
              Statement stmt = conn.createStatement()) {
             stmt.execute(createUsers);
             stmt.execute(createDogs);
@@ -70,6 +80,6 @@ public class SQLiteDatabaseManager {
     }
 
     public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(JDBC_URL);
+        return DriverManager.getConnection(jdbcUrl);
     }
 }

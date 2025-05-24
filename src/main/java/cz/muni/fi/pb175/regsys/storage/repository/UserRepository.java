@@ -7,6 +7,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class UserRepository extends JdbcRepository<User> {
+    public UserRepository() {
+    }
+
+    public UserRepository(String dbFile) {
+        super(dbFile);
+    }
 
     @Override
     protected String tableName() {

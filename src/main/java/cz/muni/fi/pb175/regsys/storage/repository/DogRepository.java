@@ -10,6 +10,13 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class DogRepository extends JdbcRepository<Dog> {
+    public DogRepository() {
+    }
+
+    public DogRepository(String dbFile) {
+        super(dbFile);
+    }
+
     @Override
     protected String tableName() {
         return "dogs";
@@ -18,7 +25,6 @@ public class DogRepository extends JdbcRepository<Dog> {
     @Override
     protected Dog mapRow(ResultSet rs) throws SQLException {
         long ownerId = rs.getLong("owner_id");
-        // retrieve owner; you might cache or do a join instead
         User owner = new UserRepository().findById(ownerId);
 
         return new Dog(

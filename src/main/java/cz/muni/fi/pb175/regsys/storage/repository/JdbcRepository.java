@@ -9,7 +9,15 @@ import java.sql.SQLException;
 import java.util.List;
 
 public abstract class JdbcRepository<T> {
-    protected final SQLiteDatabaseManager dbManager = SQLiteDatabaseManager.createProductionInstance();
+    protected final SQLiteDatabaseManager dbManager;
+
+    public JdbcRepository() {
+        dbManager = SQLiteDatabaseManager.createProductionInstance();
+    }
+
+    public JdbcRepository(String dbFile) {
+        dbManager = SQLiteDatabaseManager.createInstance(dbFile);
+    }
 
     /**
      * Return the table name, e.g. "users" or "dogs"
@@ -66,6 +74,4 @@ public abstract class JdbcRepository<T> {
             throw new RuntimeException(e);
         }
     }
-
-    // ... you can add update, findOne, etc.
 }

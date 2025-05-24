@@ -14,6 +14,13 @@ import java.util.Optional;
 public class RaceRepository extends JdbcRepository<Race> {
     private final DogRepository dogRepo = new DogRepository();
 
+    public RaceRepository() {
+    }
+
+    public RaceRepository(String dbFile) {
+        super(dbFile);
+    }
+
     @Override
     protected String tableName() {
         return "races";

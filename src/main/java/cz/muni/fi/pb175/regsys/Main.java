@@ -51,6 +51,7 @@ public class Main extends Application {
     /* TODO?
         context menus, tooltips */
 
+    // for testing purposes; realistically it would be done somewhat differently
     private static final User ADMIN_USER = new User("Admin", "ADMIN123");
 
     private static final String LOGIN_PROMPT_TEXT = "Přihlášení/Registrace";
@@ -208,8 +209,7 @@ public class Main extends Application {
             SQLiteDatabaseManager.createProductionInstance().initSchema();
 
             userRepository = new UserRepository();
-            if (userRepository.findByName(ADMIN_USER.name()) == null)
-                userRepository.add(ADMIN_USER);
+            addAdminUser();
 
             dogRepository = new DogRepository();
             raceRepository = new RaceRepository();
@@ -222,6 +222,14 @@ public class Main extends Application {
             e.printStackTrace();
             showExceptionAlert(e);
         }
+    }
+
+    /**
+     * Adds the admin user to ensure account integrity
+     */
+    private void addAdminUser() {
+        userRepository.deleteById(userRepository.findByName(ADMIN_USER.name()).id());
+        userRepository.add(ADMIN_USER);
     }
 
     private void showMainStage(Stage stage) {

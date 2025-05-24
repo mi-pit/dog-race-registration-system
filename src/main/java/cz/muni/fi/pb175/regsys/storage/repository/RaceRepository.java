@@ -14,9 +14,17 @@ import java.util.Optional;
 public class RaceRepository extends JdbcRepository<Race> {
     private final DogRepository dogRepo = new DogRepository();
 
+    /**
+     * Constructs a RaceRepository using the default production database.
+     */
     public RaceRepository() {
     }
 
+    /**
+     * Constructs a RaceRepository using a specified database file.
+     *
+     * @param dbFile the path to the SQLite database file
+     */
     public RaceRepository(String dbFile) {
         super(dbFile);
     }
@@ -66,15 +74,24 @@ public class RaceRepository extends JdbcRepository<Race> {
         }
     }
 
+    /**
+     * Finds a race in the database that equals the given race.
+     *
+     * @param race the Race object to search for
+     * @return an Optional containing the matching Race if found, or empty otherwise
+     */
     public Optional<Race> find(Race race) {
         List<Race> races = super.findAll();
         return races.stream().filter(race::equals).findAny();
     }
 
+    /**
+     * Deletes the given race from the database if it is present.
+     *
+     * @param race the Race to delete
+     */
     public void deleteIfPresent(Race race) {
         Optional<Race> maybeRace = find(race);
-        if (maybeRace.isEmpty())
-            return;
-        super.deleteById(maybeRace.get().id());
+        maybeRace.ifPresent(rejs -> deleteById(rejs.id()));
     }
 }

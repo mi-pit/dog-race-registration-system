@@ -25,6 +25,15 @@ public class EntityTable<T> extends TableView<T> {
     private Consumer<T> showItemFunction = null;
     private Consumer<T> itemDeleter = null;
 
+    /**
+     * Constructs an {@code EntityTable} with the specified items, columns, and deletion rule.
+     *
+     * @param ls                the observable list of items to display in the table
+     * @param columnValueGetter a list of pairs (pseudo-map) where each pair consists of a column header name
+     *                          and a function that extracts the string value from an item for that column
+     * @param canDeleteFunction a function to determine if a selected item can be deleted; returns
+     *                          {@code true} if deletion is allowed, {@code false} otherwise
+     */
     public EntityTable(ObservableList<T> ls,
                        List<Pair<String, Function<T, String>>> columnValueGetter,
                        Function<T, Boolean> canDeleteFunction) {
@@ -61,10 +70,22 @@ public class EntityTable<T> extends TableView<T> {
         setContextMenu(new ContextMenu(deleteItemMenuItem));
     }
 
+    /**
+     * Sets the function to be called when an item is requested to be shown,
+     * e.g., on double-click or pressing Enter.
+     *
+     * @param showItemFunction a {@code Consumer} that accepts the selected item
+     */
     public void setShowItemFunction(Consumer<T> showItemFunction) {
         this.showItemFunction = showItemFunction;
     }
 
+    /**
+     * Sets the function to be called when an item is requested to be deleted
+     * via the context menu.
+     *
+     * @param itemDeleter a {@code Consumer} that accepts the selected item to delete
+     */
     public void setItemDeleter(Consumer<T> itemDeleter) {
         this.itemDeleter = itemDeleter;
     }

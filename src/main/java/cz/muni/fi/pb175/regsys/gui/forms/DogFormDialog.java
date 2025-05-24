@@ -89,8 +89,9 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
 
         setResultConverter(dialogButton -> {
             // Fields are valid here, see above
-            if (dialogButton == CANCEL_BUTTON_TYPE || dialogButton == REMOVE_BUTTON_TYPE)
+            if (dialogButton == CANCEL_BUTTON_TYPE || dialogButton == REMOVE_BUTTON_TYPE) {
                 return null;
+            }
 
             String name = Styles.getTextFieldString(nameField);
             String race = Styles.getTextFieldString(raceField);
@@ -103,10 +104,22 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
         });
     }
 
+    /**
+     * Constructs a dialog for editing an existing dog.
+     *
+     * @param dog the {@link Dog} to edit
+     * @param dogs the {@link DogRepository} used to update or remove the dog
+     */
     public DogFormDialog(Dog dog, DogRepository dogs) {
         this(null, dog, dogs);
     }
 
+    /**
+     * Constructs a dialog for registering a new dog for the given owner.
+     *
+     * @param owner the {@link User} who is registering the dog
+     * @param dogs the {@link DogRepository} used to store the new dog
+     */
     public DogFormDialog(User owner, DogRepository dogs) {
         this(owner, null, dogs);
     }

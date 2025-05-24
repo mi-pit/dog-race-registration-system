@@ -8,7 +8,7 @@ import java.sql.Statement;
 /**
  * Manages an on‑disk SQLite database and its schema.
  */
-public class SQLiteDatabaseManager {
+public final class SQLiteDatabaseManager {
     public static final String PRODUCTION_INSTANCE_DB_FILE = "appdata.db";
     private final String jdbcUrl;
 
@@ -18,19 +18,19 @@ public class SQLiteDatabaseManager {
     }
 
     /**
-     * Factory for production instance.
+     * Factory method that creates a database manager for the production database.
      *
-     * @return a new manager pointing at ./appdata.db
+     * @return a new {@link SQLiteDatabaseManager} instance pointing to {@code ./appdata.db}
      */
     public static SQLiteDatabaseManager createProductionInstance() {
         return createInstance(PRODUCTION_INSTANCE_DB_FILE);
     }
 
     /**
-     * Factory for production instance.
+     * Factory method that creates a database manager for a specified SQLite database file.
      *
-     * @param dbFile file name
-     * @return a new manager pointing at file specified by param
+     * @param dbFile the name of the database file
+     * @return a new {@link SQLiteDatabaseManager} instance pointing to the specified file
      */
     public static SQLiteDatabaseManager createInstance(String dbFile) {
         return new SQLiteDatabaseManager(dbFile);
@@ -38,6 +38,9 @@ public class SQLiteDatabaseManager {
 
     /**
      * Initialize all required tables if missing.
+     * <p>
+     * It sets up the {@code users}, {@code dogs}, and {@code races} tables.
+     * </p>
      * <p>
      * Should be idempotent
      */
@@ -80,6 +83,12 @@ public class SQLiteDatabaseManager {
         }
     }
 
+    /**
+     * Provides a new JDBC connection to the SQLite database.
+     *
+     * @return a {@code Connection} object to the database
+     * @throws SQLException if a connection cannot be established
+     */
     public Connection getConnection() throws SQLException {
         return DriverManager.getConnection(jdbcUrl);
     }

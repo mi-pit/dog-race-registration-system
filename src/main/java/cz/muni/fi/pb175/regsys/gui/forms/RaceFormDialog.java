@@ -18,10 +18,19 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
 
     private static final ButtonType SUBMIT_BUTTON_TYPE = new ButtonType("Potvrdit", ButtonBar.ButtonData.YES);
 
+    /**
+     * Creates a new dialog for adding a race.
+     * The dialog is initialized with empty input fields.
+     */
     public RaceFormDialog() {
         this(null);
     }
 
+    /**
+     * Creates a dialog for editing an existing race or adding a new one.
+     *
+     * @param race the race to edit, or {@code null} to create a new race
+     */
     public RaceFormDialog(Race race) {
         super(race == null ? "Přidat nový závod" : "Změnit údaje o závodu", "Zadejte údaje",
                 new ButtonType[]{SUBMIT_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
@@ -48,9 +57,9 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
                 });
 
         setResultConverter(buttonType -> {
-            if (buttonType == CANCEL_BUTTON_TYPE)
+            if (buttonType == CANCEL_BUTTON_TYPE) {
                 return null;
-
+            }
             String name = Styles.getTextFieldString(nameField);
             return new Race(name, datePicker.getValue());
         });

@@ -11,10 +11,18 @@ import java.util.List;
 public abstract class JdbcRepository<T> {
     protected final SQLiteDatabaseManager dbManager;
 
+    /**
+     * Creates a new repository instance using the default production database.
+     */
     public JdbcRepository() {
         dbManager = SQLiteDatabaseManager.createProductionInstance();
     }
 
+    /**
+     * Creates a new repository instance using a custom database file.
+     *
+     * @param dbFile the path to the SQLite database file
+     */
     public JdbcRepository(String dbFile) {
         dbManager = SQLiteDatabaseManager.createInstance(dbFile);
     }
@@ -39,6 +47,12 @@ public abstract class JdbcRepository<T> {
      */
     protected abstract String insertSql();
 
+    /**
+     * Inserts the given entity into the database.
+     *
+     * @param entity the entity to add
+     * @throws RuntimeException if a database access error occurs
+     */
     public void add(T entity) {
         try (Connection conn = dbManager.getConnection();
              PreparedStatement ps = conn.prepareStatement(insertSql())) {
@@ -49,6 +63,12 @@ public abstract class JdbcRepository<T> {
         }
     }
 
+    /**
+     * Retrieves all entities from the corresponding database table.
+     *
+     * @return a list of all entities stored in the database
+     * @throws RuntimeException if a database access error occurs
+     */
     public List<T> findAll() {
         String sql = "SELECT * FROM " + tableName();
         try (var conn = dbManager.getConnection();
@@ -64,6 +84,12 @@ public abstract class JdbcRepository<T> {
         }
     }
 
+    /**
+     * Deletes an entity from the database by its ID.
+     *
+     * @param id the primary key of the entity to delete
+     * @throws RuntimeException if a database access error occurs
+     */
     public void deleteById(long id) {
         String sql = "DELETE FROM " + tableName() + " WHERE id = ?";
         try (var conn = dbManager.getConnection();

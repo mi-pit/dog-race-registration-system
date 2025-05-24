@@ -21,21 +21,29 @@ public class EntityWindow extends Alert {
     private static final String RACE_IMAGE_URL = "race.png";
     private static final ImageView RACE_IMAGE_VIEW = getImageView(RACE_IMAGE_URL);
 
-    private static final Map<Entity, ImageView> entityToImage =
+    private static final Map<Entity, ImageView> ENTITY_TO_IMAGE =
             Map.of(Entity.DOG, DOG_IMAGE_VIEW,
                     Entity.RACE, RACE_IMAGE_VIEW,
                     Entity.USER, new ImageView());
 
+    /**
+     * Constructs an information dialog window displaying details of the specified entity.
+     *
+     * @param entityName the title and name of the entity shown in the dialog
+     * @param decorator  the decorator that provides the detailed content for the entity
+     * @param entity     {@link Entity} used to determine the icon shown
+     */
     public EntityWindow(String entityName, Decorator decorator, Entity entity) {
         super(AlertType.INFORMATION);
 
         DialogPane dialogPane = getDialogPane();
-        dialogPane.getStylesheets().add(Objects.requireNonNull(EntityTable.class.getResource("/dark-style.css")).toExternalForm());
+        dialogPane.getStylesheets().add(
+                Objects.requireNonNull(EntityTable.class.getResource("/dark-style.css")).toExternalForm());
 
         setTitle(entityName);
 
         setHeaderText(null);
-        setGraphic(entityToImage.get(entity));
+        setGraphic(ENTITY_TO_IMAGE.get(entity));
 
         dialogPane.setPadding(new Insets(PADDING * 2));
         dialogPane.setContent(decorator.getDecoratedWindow());
@@ -46,5 +54,8 @@ public class EntityWindow extends Alert {
         return new ImageView(img);
     }
 
+    /**
+     * Enumeration of supported entity types for display in the window.
+     */
     public enum Entity {DOG, RACE, USER}
 }

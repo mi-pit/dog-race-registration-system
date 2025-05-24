@@ -16,6 +16,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+/**
+ * Utility class for generating and seeding test data into the database.
+ * It creates users and dogs with randomized attributes from CSV resource files.
+ */
 public final class TestDataGenerator {
     private static final Random RANDOM = new Random();
 
@@ -23,6 +27,12 @@ public final class TestDataGenerator {
     private static final String DOG_NAMES_CSV = "/test/dog_names.csv";
     private static final String DOG_RACES_CSV = "/test/dog_races.csv";
 
+    /**
+     * Entry point to create schema and populate the database with sample users and dogs.
+     *
+     * @param args unused command line arguments
+     * @throws IOException if reading CSV resources fails
+     */
     public static void main(String[] args) throws IOException {
         SQLiteDatabaseManager.createProductionInstance().initSchema();
 
@@ -74,7 +84,9 @@ public final class TestDataGenerator {
 
     private static List<String> readLines(String resourcePath) throws IOException {
         InputStream is = TestDataGenerator.class.getResourceAsStream(resourcePath);
-        if (is == null) throw new IOException("Resource not found: " + resourcePath);
+        if (is == null) {
+            throw new IOException("Resource not found: " + resourcePath);
+        }
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
             return reader.lines()
                     .map(String::trim)

@@ -22,6 +22,14 @@ public class LoginFormDialog extends EntityFormDialog<User> {
     private static final ButtonType LOGIN_BUTTON_TYPE = new ButtonType("Přihlásit", ButtonBar.ButtonData.YES);
     private static final ButtonType REGISTER_BUTTON_TYPE = new ButtonType("Registrovat", ButtonBar.ButtonData.YES);
 
+    /**
+     * Constructs a login and registration dialog.
+     * <p>
+     * Allows users to input a username and password. If logging in, the credentials are validated
+     * against the {@link UserRepository}. If registering, the system ensures that the username is not already taken.
+     *
+     * @param userBase the {@link UserRepository} for validating and storing user credentials
+     */
     public LoginFormDialog(UserRepository userBase) {
         super("Přihlášení / Registrace", "Zadejte uživatelské jméno a heslo",
                 new ButtonType[]{LOGIN_BUTTON_TYPE, REGISTER_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
@@ -76,9 +84,9 @@ public class LoginFormDialog extends EntityFormDialog<User> {
 
         setResultConverter(dialogButton -> {
             // Credentials are valid here, see above
-            if (dialogButton == CANCEL_BUTTON_TYPE)
+            if (dialogButton == CANCEL_BUTTON_TYPE) {
                 return null;
-
+            }
             String username = Styles.getTextFieldString(usernameField);
             return userBase.findByName(username);
         });

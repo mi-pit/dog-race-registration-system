@@ -10,9 +10,17 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class DogRepository extends JdbcRepository<Dog> {
+    /**
+     * Constructs a DogRepository using the default production database.
+     */
     public DogRepository() {
     }
 
+    /**
+     * Constructs a DogRepository using a specified database file.
+     *
+     * @param dbFile the path to the SQLite database file
+     */
     public DogRepository(String dbFile) {
         super(dbFile);
     }
@@ -50,6 +58,13 @@ public class DogRepository extends JdbcRepository<Dog> {
         ps.setString(5, d.race());
     }
 
+    /**
+     * Finds a dog in the database by its ID.
+     *
+     * @param id the ID of the dog to find
+     * @return the Dog entity if found, or null if not found
+     * @throws RuntimeException if a database access error occurs
+     */
     public Dog findById(long id) {
         String sql = "SELECT * FROM dogs WHERE id = ?";
         try (var conn = dbManager.getConnection();
@@ -63,6 +78,12 @@ public class DogRepository extends JdbcRepository<Dog> {
         }
     }
 
+    /**
+     * Deletes a dog from the database by its name.
+     *
+     * @param name the name of the dog to delete
+     * @throws RuntimeException if a database access error occurs
+     */
     public void deleteByName(String name) {
         String sql = "DELETE FROM dogs WHERE name = ?";
         try (var conn = dbManager.getConnection();

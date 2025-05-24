@@ -5,6 +5,11 @@ import cz.muni.fi.pb175.regsys.model.Dog;
 import java.time.format.DateTimeFormatter;
 
 public class DogDecorator extends Decorator {
+    /**
+     * Constructs a {@link DogDecorator} for the given dog.
+     *
+     * @param dog the {@link Dog} entity to be decorated
+     */
     public DogDecorator(Dog dog) {
         super(new String[][]{
                 {"Jméno", dog.name()},

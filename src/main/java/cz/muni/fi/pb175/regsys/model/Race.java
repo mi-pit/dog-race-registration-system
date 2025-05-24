@@ -5,6 +5,14 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 public record Race(Long id, String name, LocalDate date, Dog winner) implements Serializable {
+    /**
+     * Constructs a Race with all fields specified.
+     *
+     * @param id     the unique identifier
+     * @param name   the name of the race, must not be null
+     * @param date   the date of the race; optional
+     * @param winner the winner dog; optional
+     */
     public Race(Long id, String name, LocalDate date, Dog winner) {
         this.id = id;
         this.name = Objects.requireNonNull(name);
@@ -12,10 +20,23 @@ public record Race(Long id, String name, LocalDate date, Dog winner) implements 
         this.winner = winner;
     }
 
+    /**
+     * Constructs a Race without an id.
+     *
+     * @param name   the name of the race, must not be null
+     * @param date   the date of the race, can be null
+     * @param winner the winner dog, can be null
+     */
     public Race(String name, LocalDate date, Dog winner) {
         this(null, name, date, winner);
     }
 
+    /**
+     * Constructs a Race without id and winner.
+     *
+     * @param name the name of the race, must not be null
+     * @param date the date of the race, can be null
+     */
     public Race(String name, LocalDate date) {
         this(name, date, null);
     }
@@ -31,10 +52,12 @@ public record Race(Long id, String name, LocalDate date, Dog winner) implements 
 
     @Override
     public boolean equals(Object object) {
-        if (this == object)
+        if (this == object) {
             return true;
-        if (object == null || getClass() != object.getClass())
+        }
+        if (object == null || getClass() != object.getClass()) {
             return false;
+        }
         Race race = (Race) object;
         return Objects.equals(name, race.name())
                 && Objects.equals(date, race.date())

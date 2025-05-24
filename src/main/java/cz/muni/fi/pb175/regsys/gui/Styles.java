@@ -21,7 +21,8 @@ import java.util.Objects;
  * An abstract class with constants to ensure visual unity in a JavaFX app
  */
 public final class Styles {
-    public static final String STYLESHEET = Objects.requireNonNull(Main.class.getResource("/dark-style.css")).toExternalForm();
+    public static final String STYLESHEET = Objects.requireNonNull(
+            Main.class.getResource("/dark-style.css")).toExternalForm();
 
     public static final int PADDING = 10;
     public static final Color DEF_HEADER_COLOR = Color.rgb(0x20, 0x30, 0x60);
@@ -39,6 +40,12 @@ public final class Styles {
         /* Prevent instantiation */
     }
 
+    /**
+     * Returns the trimmed text content of the given {@link TextField}.
+     *
+     * @param t the TextField to extract text from
+     * @return the text content of the TextField with leading and trailing whitespace removed
+     */
     public static String getTextFieldString(TextField t) {
         return t.getText().strip();
     }
@@ -47,6 +54,7 @@ public final class Styles {
      * Creates a css style string to feed to the {@link Node#setStyle(String)}
      * functions to change the color.
      *
+     * @param ground see {@link StyleGround}
      * @param rgbStr A String with the Hex representation of the desired color.<br>
      *               Must be 3, 6 or 8 hex characters long
      * @return A string with the style to set the color
@@ -64,10 +72,11 @@ public final class Styles {
      * Creates a css style string to feed to the {@link Node#setStyle(String)}
      * functions to change the background color.
      *
-     * @param r  amount of red from 0 to 0xff (255)
-     * @param g  amount of green from 0 to 0xff (255)
-     * @param b  amount of blue from 0 to 0xff (255)
-     * @param op opacity
+     * @param ground see {@link StyleGround}
+     * @param r      amount of red from 0 to 0xff (255)
+     * @param g      amount of green from 0 to 0xff (255)
+     * @param b      amount of blue from 0 to 0xff (255)
+     * @param op     opacity
      * @return A string with the style to set the background color
      */
     public static String getColorStyle(StyleGround ground, int r, int g, int b, int op) {
@@ -80,7 +89,8 @@ public final class Styles {
      * Creates a css style string to feed to the {@link Node#setStyle(String)}
      * functions to change the background color.<br>
      *
-     * @param rgb A Color
+     * @param ground see {@link StyleGround}
+     * @param rgb    A Color
      * @return A string with the style to set the background color
      */
     public static String getColorStyle(StyleGround ground, Color rgb) {
@@ -121,6 +131,16 @@ public final class Styles {
                 widths));
     }
 
+    /**
+     * Creates a styled {@link Button} for the app's header with the specified text.
+     * <p>
+     * The button has a transparent background, inverted default header text color,
+     * hand cursor on hover, and a predefined border style.
+     * </p>
+     *
+     * @param text the text to display on the button
+     * @return a {@link Button} instance styled as a header button
+     */
     public static Button getHeaderButton(String text) {
         Button button = new Button(text);
 
@@ -132,5 +152,12 @@ public final class Styles {
         return button;
     }
 
+    /**
+     * Enum representing the style ground types used for styling elements.
+     * <ul>
+     *   <li>{@code FORE} - refers to the foreground (e.g., text or icon color).</li>
+     *   <li>{@code BACK} - refers to the background (e.g., background color or fill).</li>
+     * </ul>
+     */
     public enum StyleGround {FORE, BACK}
 }

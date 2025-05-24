@@ -16,7 +16,7 @@ import cz.muni.fi.pb175.regsys.storage.db.SQLiteDatabaseManager;
 import cz.muni.fi.pb175.regsys.storage.repository.DogRepository;
 import cz.muni.fi.pb175.regsys.storage.repository.RaceRepository;
 import cz.muni.fi.pb175.regsys.storage.repository.UserRepository;
-import cz.muni.fi.pb175.regsys.util.StringUtil;
+import cz.muni.fi.pb175.regsys.util.StringUtils;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -45,8 +45,15 @@ import java.util.List;
 import java.util.Optional;
 
 import static cz.muni.fi.pb175.regsys.gui.Styles.getHeaderButton;
-import static cz.muni.fi.pb175.regsys.util.StringUtil.toStringNullable;
+import static cz.muni.fi.pb175.regsys.util.StringUtils.toStringNullable;
 
+/**
+ * Main application class for the dog race registration system.
+ * Handles the UI setup, user authentication, and entity management (Dogs, Races, Users).
+ * <p>
+ * The application distinguishes between regular users and an admin user with extra permissions.
+ * Uses SQLite for data persistence through corresponding repositories.
+ */
 public class Main extends Application {
     /* TODO?
         context menus, tooltips */
@@ -77,22 +84,39 @@ public class Main extends Application {
 
     private User currentUser = null;
 
+    /**
+     * Entry point for launching the JavaFX application.
+     *
+     * @param args command-line arguments (not used)
+     */
     public static void main(String[] args) {
         launch();
     }
 
+    /**
+     * Displays a generic error alert with a stack trace from the provided exception.
+     *
+     * @param e the exception to be shown
+     */
     public static void showExceptionAlert(Exception e) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Chyba");
         alert.setHeaderText("Výjimka v hlavním okně aplikace");
 
-        TextArea textArea = new TextArea(StringUtil.getExceptionStackTrace(e));
+        TextArea textArea = new TextArea(StringUtils.getExceptionStackTrace(e));
         textArea.setEditable(false);
         alert.getDialogPane().setContent(textArea);
         alert.getDialogPane().setPrefWidth(textArea.getPrefWidth());
         alert.showAndWait();
     }
 
+    /**
+     * Shows a standard alert dialog.
+     *
+     * @param type    the type of alert (e.g., ERROR, INFORMATION)
+     * @param title   the title of the alert window
+     * @param message the message to display in the alert
+     */
     public static void showAlert(Alert.AlertType type, String title, String message) {
         System.out.printf("Showing alert type=%s, title='%s', message='%s'\n", type.name(), title, message);
         Alert alert = new Alert(type);
@@ -102,10 +126,22 @@ public class Main extends Application {
         alert.showAndWait();
     }
 
+    /**
+     * Prompts the user with a default confirmation dialog.
+     *
+     * @return true if user confirms, false otherwise
+     */
     public static boolean getUserConfirmation() {
         return getUserConfirmation("Jste si jisti?", "Tuto operaci nelze vrátit");
     }
 
+    /**
+     * Prompts the user with a customizable confirmation dialog.
+     *
+     * @param title      the title of the confirmation dialog
+     * @param headerText the message in the dialog
+     * @return true if user confirms, false otherwise
+     */
     public static boolean getUserConfirmation(String title, String headerText) {
         System.out.println("Getting user confirmation");
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
@@ -145,8 +181,9 @@ public class Main extends Application {
                 ? new DogFormDialog(currentUser, dogRepository)
                 : new DogFormDialog(dog, dogRepository);
         dialog.showAndWait().ifPresent(d -> {
-            if (dog != null)
+            if (dog != null) {
                 dogRepository.deleteByName(dog.name());
+            }
             dogRepository.add(d);
         });
         updateDogsTable();
@@ -173,17 +210,21 @@ public class Main extends Application {
         pane.setContent(listView);
 
         listView.setOnMouseClicked(event -> {
-            if (event.getClickCount() != 2)
+            if (event.getClickCount() != 2) {
                 return;
+            }
 
             User selected = listView.getSelectionModel().getSelectedItem();
-            if (selected == null)
+            if (selected == null) {
                 return;
+            }
 
             UserFormDialog editUserDialog = new UserFormDialog(selected);
             Optional<Optional<User>> optoptUser = editUserDialog.showAndWait();
-            if (optoptUser.isEmpty()) // cancel button was pressed
+            if (optoptUser.isEmpty()) {
+                // cancel button was pressed
                 return;
+            }
 
             Optional<User> optUser = optoptUser.get();
             if (optUser.isEmpty()) { // delete button was pressed
@@ -225,7 +266,7 @@ public class Main extends Application {
     }
 
     /**
-     * Adds the admin user to ensure account integrity
+     * Sets the admin user to ensure account integrity
      */
     private void addAdminUser() {
         userRepository.deleteById(userRepository.findByName(ADMIN_USER.name()).id());
@@ -235,8 +276,9 @@ public class Main extends Application {
     private void showMainStage(Stage stage) {
         logInButton.setOnAction(e -> showLoginDialog());
         logOutButton.setOnAction(e -> {
-            if (getUserConfirmation("Jste si jisti?", "Budete odhlášeni"))
+            if (getUserConfirmation("Jste si jisti?", "Budete odhlášeni")) {
                 setCurrentUser(null);
+            }
         });
         dogRegButton.setOnAction(e -> showDogFormDialog(null));
         raceRegButton.setOnAction(e -> showRaceFormDialog());
@@ -285,8 +327,9 @@ public class Main extends Application {
         updateDogsTable();
 
         table.setShowItemFunction(clicked -> {
-            if (clicked /* somehow */ == null)
+            if (clicked /* somehow */ == null) {
                 return;
+            }
 
             if (!clicked.owner().equals(currentUser) && !ADMIN_USER.equals(currentUser)) {
                 new EntityWindow("Pes", new DogDecorator(clicked), EntityWindow.Entity.DOG).showAndWait();
@@ -298,8 +341,9 @@ public class Main extends Application {
 
         table.setItemDeleter(clicked -> {
             if ((!clicked.owner().equals(currentUser) && !ADMIN_USER.equals(currentUser))
-                    || !getUserConfirmation())
+                    || !getUserConfirmation()) {
                 return;
+            }
 
             dogRepository.deleteByName(clicked.name());
             updateDogsTable();
@@ -328,8 +372,9 @@ public class Main extends Application {
 
             Dialog<Race> dialog = new RaceFormDialog(clicked);
             Optional<Race> maybeRace = dialog.showAndWait();
-            if (maybeRace.isEmpty())
+            if (maybeRace.isEmpty()) {
                 return;
+            }
 
             raceRepository.deleteIfPresent(clicked);
             raceRepository.add(maybeRace.get());
@@ -337,8 +382,9 @@ public class Main extends Application {
         });
 
         table.setItemDeleter(item -> {
-            if (!ADMIN_USER.equals(currentUser) || !getUserConfirmation())
+            if (!ADMIN_USER.equals(currentUser) || !getUserConfirmation()) {
                 return;
+            }
 
             raceRepository.deleteIfPresent(item);
             updateRacesTable();

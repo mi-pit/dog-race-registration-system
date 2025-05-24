@@ -24,7 +24,7 @@ public class UserRepository extends JdbcRepository<User> {
         return new User(
                 rs.getLong("id"),
                 rs.getString("username"),
-                rs.getLong("passwordHash")
+                rs.getString("passwordHash")
         );
     }
 
@@ -36,7 +36,7 @@ public class UserRepository extends JdbcRepository<User> {
     @Override
     protected void fillInsert(PreparedStatement ps, User u) throws SQLException {
         ps.setString(1, u.name());
-        ps.setLong(2, u.passwordHash());
+        ps.setString(2, u.passwordHash());
     }
 
     public User findByName(String username) {
@@ -76,7 +76,7 @@ public class UserRepository extends JdbcRepository<User> {
         try (var conn = dbManager.getConnection();
              var ps = conn.prepareStatement(sql)) {
             ps.setString(1, newUser.name());
-            ps.setLong(2, newUser.passwordHash());
+            ps.setString(2, newUser.passwordHash());
             ps.setLong(3, oldUser.id());
 
             int updated = ps.executeUpdate();

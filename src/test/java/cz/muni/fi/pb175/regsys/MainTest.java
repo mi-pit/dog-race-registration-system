@@ -50,11 +50,16 @@ public final class MainTest {
 
     @Test
     void userVerification() {
-        final User user = new User("Karel", "abc");
-        assertThat(user.verifyPassword("abc")).isTrue();
+        final String password = "abc";
+        final User user = new User("Karel", password);
+        assertThat(user.verifyPassword(password)).isTrue();
 
         for (String pwd : List.of("", "aaa", "123", "abc ", " abc", "a b c", "\"abc\"")) {
             assertThat(user.verifyPassword(pwd)).isFalse();
         }
+
+        final User user2 = new User("Karel Dva", user.passwordHash());
+        assertThat(user2.verifyPassword(password)).isFalse();
+        assertThat(user2.verifyPassword(user.passwordHash())).isTrue();
     }
 }

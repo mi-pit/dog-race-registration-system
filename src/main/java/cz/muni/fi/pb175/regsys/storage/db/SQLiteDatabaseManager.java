@@ -9,6 +9,7 @@ import java.sql.Statement;
  * Manages an on‑disk SQLite database and its schema.
  */
 public class SQLiteDatabaseManager {
+    public static final String PRODUCTION_INSTANCE_DB_FILE = "appdata.db";
     private final String jdbcUrl;
 
     // private: use factory
@@ -22,7 +23,7 @@ public class SQLiteDatabaseManager {
      * @return a new manager pointing at ./appdata.db
      */
     public static SQLiteDatabaseManager createProductionInstance() {
-        return createInstance("appdata.db");
+        return createInstance(PRODUCTION_INSTANCE_DB_FILE);
     }
 
     /**

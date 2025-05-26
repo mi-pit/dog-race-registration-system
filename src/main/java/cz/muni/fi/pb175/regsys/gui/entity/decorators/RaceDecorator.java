@@ -1,10 +1,10 @@
 package cz.muni.fi.pb175.regsys.gui.entity.decorators;
 
 import cz.muni.fi.pb175.regsys.model.Race;
+import cz.muni.fi.pb175.regsys.util.StringUtils;
 
 import java.time.format.DateTimeFormatter;
-
-import static cz.muni.fi.pb175.regsys.util.StringUtils.toStringNullable;
+import java.util.Map;
 
 public class RaceDecorator extends Decorator {
     /**
@@ -13,10 +13,10 @@ public class RaceDecorator extends Decorator {
      * @param race the {@link Race} entity to be decorated
      */
     public RaceDecorator(Race race) {
-        super(new String[][]{
-                {"Název", "'" + race.name() + "'"},
-                {"Datum konání", race.date().format(DateTimeFormatter.ISO_DATE)},
-                {"Výherce", toStringNullable(race.winner(), "(není)")}
-        });
+        super(Map.of(
+                "Název", "'" + race.name() + "'",
+                "Datum konání", race.date().format(DateTimeFormatter.ISO_DATE),
+                "Výherce", StringUtils.getRaceWinnerString(race)
+        ));
     }
 }

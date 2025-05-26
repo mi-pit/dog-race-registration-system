@@ -1,5 +1,7 @@
 package cz.muni.fi.pb175.regsys.util;
 
+import cz.muni.fi.pb175.regsys.model.Race;
+
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
@@ -34,6 +36,18 @@ public final class StringUtils {
         }
 
         return object.toString();
+    }
+
+    /**
+     * @param race race
+     * @return "Zatím nikdo" || winner's name + winner's owner's name
+     */
+    public static String getRaceWinnerString(Race race) {
+        if (race.winner() == null) {
+            return "Zatím nikdo";
+        }
+
+        return race.winner().name() + " (" + race.winner().owner().name() + ")";
     }
 
     /**

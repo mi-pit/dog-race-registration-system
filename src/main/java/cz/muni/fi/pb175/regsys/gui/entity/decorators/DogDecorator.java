@@ -3,6 +3,7 @@ package cz.muni.fi.pb175.regsys.gui.entity.decorators;
 import cz.muni.fi.pb175.regsys.model.Dog;
 
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 public class DogDecorator extends Decorator {
     /**
@@ -11,12 +12,12 @@ public class DogDecorator extends Decorator {
      * @param dog the {@link Dog} entity to be decorated
      */
     public DogDecorator(Dog dog) {
-        super(new String[][]{
-                {"Jméno", dog.name()},
-                {"Vlastník", dog.owner().name()},
-                {"Datum narození", dog.birthDate().format(DateTimeFormatter.ISO_DATE)},
-                {"Velikost", dog.size().displayName()},
-                {"Rasa", dog.race()}
-        });
+        super(Map.of(
+                "Jméno", dog.name(),
+                "Vlastník", dog.owner().name(),
+                "Datum narození", dog.birthDate().format(DateTimeFormatter.ISO_DATE),
+                "Velikost", dog.size().displayName(),
+                "Rasa", dog.race()
+        ));
     }
 }

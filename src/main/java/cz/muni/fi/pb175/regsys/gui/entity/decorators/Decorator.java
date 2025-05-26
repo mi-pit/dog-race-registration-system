@@ -10,8 +10,6 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
 import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public abstract class Decorator {
     private final GridPane pane;
@@ -28,10 +26,6 @@ public abstract class Decorator {
         pane.getColumnConstraints().add(col1);
 
         addPairs(fields);
-    }
-
-    protected Decorator(String[][] fields) {
-        this(Stream.of(fields).collect(Collectors.toMap(data -> data[0], data -> data[1])));
     }
 
     private void addPairs(Map<String, String> pairs) {

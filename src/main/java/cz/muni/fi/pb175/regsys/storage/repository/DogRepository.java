@@ -10,6 +10,8 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class DogRepository extends JdbcRepository<Dog> {
+    private final UserRepository users = new UserRepository();
+
     /**
      * Constructs a DogRepository using the default production database.
      */
@@ -33,9 +35,10 @@ public class DogRepository extends JdbcRepository<Dog> {
     @Override
     protected Dog mapRow(ResultSet rs) throws SQLException {
         long ownerId = rs.getLong("owner_id");
-        User owner = new UserRepository().findById(ownerId);
+        User owner = users.findById(ownerId);
 
         return new Dog(
+                rs.getLong("id"),
                 rs.getString("name"),
                 owner,
                 LocalDate.parse(rs.getString("birth_date")),

@@ -34,8 +34,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
     private static final String BIRTH_FIELD_NAME = "Datum narození";
 
     private DogFormDialog(User user, Dog dog, DogRepository dogs) {
-        super(dog != null ? "Změna údajů" : "Přihlášení / Registrace",
-                "Zadejte údaje",
+        super(dog != null ? "Změna údajů" : "Registrace", "Zadejte údaje",
                 new ButtonType[]{REGISTER_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
 
         final DatePicker birthDatePicker = ControlUtils.getFormDatePicker(BIRTH_FIELD_NAME);
@@ -107,7 +106,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
     /**
      * Constructs a dialog for editing an existing dog.
      *
-     * @param dog the {@link Dog} to edit
+     * @param dog  the {@link Dog} to edit
      * @param dogs the {@link DogRepository} used to update or remove the dog
      */
     public DogFormDialog(Dog dog, DogRepository dogs) {
@@ -118,7 +117,7 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
      * Constructs a dialog for registering a new dog for the given owner.
      *
      * @param owner the {@link User} who is registering the dog
-     * @param dogs the {@link DogRepository} used to store the new dog
+     * @param dogs  the {@link DogRepository} used to store the new dog
      */
     public DogFormDialog(User owner, DogRepository dogs) {
         this(owner, null, dogs);

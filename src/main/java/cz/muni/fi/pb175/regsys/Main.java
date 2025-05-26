@@ -190,7 +190,7 @@ public class Main extends Application {
     }
 
     private void showRaceFormDialog() {
-        new RaceFormDialog().showAndWait().ifPresent(e -> {
+        new RaceFormDialog(observableDogsList).showAndWait().ifPresent(e -> {
             raceRepository.add(e);
             updateRacesTable();
         });
@@ -356,7 +356,7 @@ public class Main extends Application {
         EntityTable<Race> table = new EntityTable<>(observableRacesList,
                 List.of(new Pair<>("Název", Race::name),
                         new Pair<>("Datum", race -> toStringNullable(race.date())),
-                        new Pair<>("Výherce", race -> toStringNullable(race.winner(), "Zatím nikdo"))
+                        new Pair<>("Výherce", StringUtils::getRaceWinnerString)
                 ),
                 r -> ADMIN_USER.equals(currentUser)
         );
@@ -370,7 +370,7 @@ public class Main extends Application {
                 return;
             }
 
-            Dialog<Race> dialog = new RaceFormDialog(clicked);
+            Dialog<Race> dialog = new RaceFormDialog(clicked, observableDogsList);
             Optional<Race> maybeRace = dialog.showAndWait();
             if (maybeRace.isEmpty()) {
                 return;

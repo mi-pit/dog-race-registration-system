@@ -68,7 +68,9 @@ public class RaceRepository extends JdbcRepository<Race> {
         }
         // winner may be null
         if (race.winner() != null) {
-            ps.setLong(3, race.winner().id());
+            Optional<Dog> winner = dogRepo.findAll().stream().filter(race.winner()::equals).findFirst();
+            assert winner.isPresent();
+            ps.setLong(3, winner.get().id());
         } else {
             ps.setNull(3, Types.INTEGER);
         }

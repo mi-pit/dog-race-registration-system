@@ -78,24 +78,11 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
         }
     }
 
-    @SafeVarargs
-    protected final void addFields(Pair<String, Control>... pairs) {
-        for (var pair : pairs) {
+    protected final void addFields(Map<String, Control> pairs) {
+        for (var pair : pairs.entrySet()) {
             Label label = new Label(pair.getKey() + ":");
             grid.add(label, 0, nFields);
             grid.add(pair.getValue(), 1, nFields++);
-        }
-    }
-
-    protected void addFields(TextField... textFields) {
-        for (TextField field : textFields) {
-            String name = field.getPromptText();
-            Label label = new Label(name + ":");
-            grid.add(label, 0, nFields);
-
-            grid.add(field, 1, nFields++);
-
-            fields.put(name, new Pair<>(label, field));
         }
     }
 }

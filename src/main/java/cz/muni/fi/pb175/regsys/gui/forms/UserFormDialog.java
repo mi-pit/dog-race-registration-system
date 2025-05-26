@@ -5,9 +5,9 @@ import cz.muni.fi.pb175.regsys.model.User;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextField;
-import javafx.util.Pair;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class UserFormDialog extends EntityFormDialog<Optional<User>> {
@@ -24,7 +24,7 @@ public class UserFormDialog extends EntityFormDialog<Optional<User>> {
                 new ButtonType[]{CANCEL_BUTTON_TYPE, CONFIRM_BUTTON_TYPE, DELETE_BUTTON_TYPE});
 
         TextField field = new TextField(user.name());
-        addFields(new Pair<>("Jméno", field));
+        addFields(Map.of("Jméno", field));
 
         Button deleteButton = lookupButton(DELETE_BUTTON_TYPE);
         deleteButton.setStyle(Styles.getColorStyle(Styles.StyleGround.BACK, Styles.REMOVE_BUTTON_COLOR));

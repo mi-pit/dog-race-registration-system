@@ -204,6 +204,7 @@ public class Main extends Application {
         DialogPane pane = showUsersDialog.getDialogPane();
         pane.getStylesheets().add(Styles.STYLESHEET);
         pane.getButtonTypes().add(ButtonType.CLOSE);
+        pane.setPrefWidth(400);
 
         List<User> usersWithoutAdmin = userRepository.findAll().stream().filter(u -> !ADMIN_USER.equals(u)).toList();
         ListView<User> listView = new ListView<>(FXCollections.observableArrayList(usersWithoutAdmin));

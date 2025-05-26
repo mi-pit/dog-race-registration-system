@@ -10,13 +10,12 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
-import javafx.util.Pair;
 import javafx.util.StringConverter;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 public class RaceFormDialog extends EntityFormDialog<Race> {
     private static final String DATE_FIELD_NAME = "Datum konání";
@@ -36,6 +35,7 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
      * Creates a dialog for editing an existing race or adding a new one.
      *
      * @param race the race to edit, or {@code null} to create a new race
+     * @param dogs list of all dogs
      */
     public RaceFormDialog(Race race, ObservableList<Dog> dogs) {
         super(race == null ? "Přidat nový závod" : "Změnit údaje o závodu", "Zadejte údaje",
@@ -54,14 +54,13 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
 
             @Override
             public Dog fromString(String s) {
-                Optional<Dog> fromList = dogs.stream().filter(dog -> Objects.equals(dog.name(), s)).findAny();
-                return fromList.orElse(null);
+                return dogs.stream().filter(dog -> Objects.equals(dog.name(), s)).findAny().orElse(null);
             }
         });
 
-        addFields(
-                new Pair<>(DATE_FIELD_NAME, datePicker),
-                new Pair<>("Výherce", dogComboBox));
+        addFields(Map.of(
+                DATE_FIELD_NAME, datePicker,
+                "Výherce", dogComboBox));
 
         if (race != null) {
             nameField.setText(race.name());

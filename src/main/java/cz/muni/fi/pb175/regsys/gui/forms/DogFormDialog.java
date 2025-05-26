@@ -14,10 +14,10 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
-import javafx.util.Pair;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -41,10 +41,9 @@ public class DogFormDialog extends EntityFormDialog<Dog> {
         final ComboBox<DogSize> sizeComboBox = ControlUtils.getComboBox(SIZE_FIELD_NAME, DogSize.values());
 
         addFields(NAME_FIELD_NAME, RACE_FIELD_NAME);
-        addFields(
-                new Pair<>(BIRTH_FIELD_NAME, birthDatePicker),
-                new Pair<>(SIZE_FIELD_NAME, sizeComboBox)
-        );
+        addFields(Map.of(
+                BIRTH_FIELD_NAME, birthDatePicker,
+                SIZE_FIELD_NAME, sizeComboBox));
 
         TextField nameField = (TextField) fields.get(NAME_FIELD_NAME).getValue();
         TextField raceField = (TextField) fields.get(RACE_FIELD_NAME).getValue();

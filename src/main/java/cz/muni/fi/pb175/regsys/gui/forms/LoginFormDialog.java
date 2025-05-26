@@ -16,6 +16,7 @@ import javafx.scene.control.TextInputControl;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class LoginFormDialog extends EntityFormDialog<User> {
@@ -37,7 +38,7 @@ public class LoginFormDialog extends EntityFormDialog<User> {
         addFields("Jméno");
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Heslo");
-        addFields(passwordField);
+        addFields(Map.of("Heslo", passwordField));
 
         Button loginButton = (Button) getDialogPane().lookupButton(LOGIN_BUTTON_TYPE);
         loginButton.setDisable(true);

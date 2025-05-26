@@ -2,9 +2,19 @@ package cz.muni.fi.pb175.regsys.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
-public record Race(Long id, String name, LocalDate date, Dog winner) implements Serializable {
+public record Race(Long id, String name, LocalDate date, Dog winner, Set<Dog> dogs) implements Serializable {
+    public Race(Long id, String name, LocalDate date, Dog winner, Set<Dog> dogs) {
+        this.id = id;
+        this.name = Objects.requireNonNull(name);
+        this.date = date;
+        this.winner = winner;
+        this.dogs = dogs;
+    }
+
     /**
      * Constructs a Race with all fields specified.
      *
@@ -14,10 +24,7 @@ public record Race(Long id, String name, LocalDate date, Dog winner) implements 
      * @param winner the winner dog; optional
      */
     public Race(Long id, String name, LocalDate date, Dog winner) {
-        this.id = id;
-        this.name = Objects.requireNonNull(name);
-        this.date = date;
-        this.winner = winner;
+        this(id, name, date, winner, new HashSet<>());
     }
 
     /**

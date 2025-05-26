@@ -1,5 +1,6 @@
 package cz.muni.fi.pb175.regsys.util;
 
+import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 
 import java.io.PrintWriter;
@@ -38,6 +39,10 @@ public final class StringUtils {
         return object.toString();
     }
 
+    public static String getDogNameWithOwner(Dog dog) {
+        return dog.name() + " (" + dog.owner().name() + ")";
+    }
+
     /**
      * @param race race
      * @return "Zatím nikdo" || winner's name + winner's owner's name
@@ -47,7 +52,7 @@ public final class StringUtils {
             return "Zatím nikdo";
         }
 
-        return race.winner().name() + " (" + race.winner().owner().name() + ")";
+        return getDogNameWithOwner(race.winner());
     }
 
     /**

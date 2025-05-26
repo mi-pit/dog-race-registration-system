@@ -24,6 +24,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
@@ -38,12 +39,15 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Pair;
+import javafx.util.StringConverter;
 
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
+import static cz.muni.fi.pb175.regsys.gui.Styles.PADDING;
 import static cz.muni.fi.pb175.regsys.gui.Styles.getHeaderButton;
 import static cz.muni.fi.pb175.regsys.util.StringUtils.toStringNullable;
 
@@ -152,6 +156,22 @@ public class Main extends Application {
         return optType.isPresent() && optType.get() == ButtonType.OK;
     }
 
+    private static ComboBox<Dog> getDogComboBox(ObservableList<Dog> filtered) {
+        ComboBox<Dog> dogComboBox = new ComboBox<>(filtered);
+        dogComboBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Dog dog) {
+                return dog == null ? "/" : StringUtils.getDogNameWithOwner(dog);
+            }
+
+            @Override
+            public Dog fromString(String s) {
+                return null;
+            }
+        });
+        return dogComboBox;
+    }
+
     private void setCurrentUser(User newCurrentUser) {
         currentUser = newCurrentUser;
         if (currentUser != null) {
@@ -190,7 +210,9 @@ public class Main extends Application {
     }
 
     private void showRaceFormDialog() {
-        new RaceFormDialog(observableDogsList).showAndWait().ifPresent(e -> {
+        RaceFormDialog form = new RaceFormDialog();
+
+        form.showAndWait().ifPresent(e -> {
             raceRepository.add(e);
             updateRacesTable();
         });
@@ -270,7 +292,10 @@ public class Main extends Application {
      * Sets the admin user to ensure account integrity
      */
     private void addAdminUser() {
-        userRepository.deleteById(userRepository.findByName(ADMIN_USER.name()).id());
+        User found = userRepository.findByName(ADMIN_USER.name());
+        if (found != null) {
+            userRepository.deleteById(found.id());
+        }
         userRepository.add(ADMIN_USER);
     }
 
@@ -366,12 +391,61 @@ public class Main extends Application {
 
         table.setShowItemFunction(clicked -> {
             if (!ADMIN_USER.equals(currentUser)) {
-                new EntityWindow("Závod", new RaceDecorator(clicked), EntityWindow.Entity.RACE)
-                        .showAndWait();
+                Optional<ButtonType> clickedButton =
+                        new EntityWindow("Závod", new RaceDecorator(clicked), EntityWindow.Entity.RACE)
+                                .showAndWait();
+
+                if (clickedButton.isEmpty()) {
+                    return;
+                }
+
+                if (clickedButton.get() == EntityWindow.ADD_DOG_TO_RACE) {
+                    if (currentUser == null || currentUser.equals(ADMIN_USER)) {
+                        showAlert(Alert.AlertType.WARNING, "Přihlašte se",
+                                "Pro registraci psa se musíte přihlásit");
+                        return;
+                    }
+
+                    Dialog<Dog> addDogDialog = new Dialog<>();
+                    addDogDialog.setTitle("Přihlášení pca");
+                    ObservableList<Dog> filtered =
+                            observableDogsList.filtered(dog -> Objects.equals(dog.owner(), currentUser));
+                    if (filtered.isEmpty()) {
+                        showAlert(Alert.AlertType.WARNING, "Nemáte žádného psa",
+                                "Pro přihlášení psa k závodu musíte nějakého psa mít");
+                        return;
+                    }
+
+                    ComboBox<Dog> dogComboBox = getDogComboBox(filtered);
+
+                    DialogPane dialogPane = addDogDialog.getDialogPane();
+                    dialogPane.getStylesheets().add(
+                            Objects.requireNonNull(EntityTable.class.getResource("/dark-style.css")).toExternalForm());
+
+                    GridPane grid = new GridPane();
+                    Styles.setGridPadding(grid, PADDING, PADDING);
+                    grid.add(new Label("Pes:"), 0, 0);
+                    grid.add(dogComboBox, 1, 0);
+
+                    dialogPane.setContent(grid);
+
+                    dialogPane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+                    addDogDialog.setResultConverter(buttonType ->
+                            buttonType == ButtonType.CANCEL
+                                    ? null
+                                    : dogComboBox.getValue()
+                    );
+
+                    Optional<Dog> maybeDog = addDogDialog.showAndWait();
+                    System.out.println(maybeDog);
+                    maybeDog.ifPresent(dog -> clicked.dogs().add(dog));
+                }
+
                 return;
             }
 
-            Dialog<Race> dialog = new RaceFormDialog(clicked, observableDogsList);
+            Dialog<Race> dialog = new RaceFormDialog(clicked);
             Optional<Race> maybeRace = dialog.showAndWait();
             if (maybeRace.isEmpty()) {
                 return;
@@ -411,7 +485,7 @@ public class Main extends Application {
 
     private Pane setUpHeader() {
         GridPane loginHeaderGrid = new GridPane();
-        Styles.setGridPadding(loginHeaderGrid, Styles.PADDING, Styles.PADDING);
+        Styles.setGridPadding(loginHeaderGrid, PADDING, PADDING);
         loginHeaderGrid.add(currentUserLabel, 0, 0);
         loginHeaderGrid.add(logInButton, 0, 1);
         loginHeaderGrid.add(logOutButton, 1, 1);
@@ -431,7 +505,7 @@ public class Main extends Application {
         buttons.add(raceRegButton, 1, 0);
         buttons.add(manageUsersButton, 2, 0);
 
-        Styles.setGridPadding(buttons, Styles.PADDING, Styles.PADDING);
+        Styles.setGridPadding(buttons, PADDING, PADDING);
 
         header.setCenter(buttons);
 

@@ -4,6 +4,7 @@ import cz.muni.fi.pb175.regsys.gui.EntityTable;
 import cz.muni.fi.pb175.regsys.gui.entity.decorators.Decorator;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.DialogPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -15,6 +16,8 @@ import static cz.muni.fi.pb175.regsys.gui.Styles.IMAGE_SIZE;
 import static cz.muni.fi.pb175.regsys.gui.Styles.PADDING;
 
 public class EntityWindow extends Alert {
+    public static final ButtonType ADD_DOG_TO_RACE = new ButtonType("Přihlásit psa");
+
     private static final String DOG_IMAGE_URL = "dog-paw.png";
     private static final ImageView DOG_IMAGE_VIEW = getImageView(DOG_IMAGE_URL);
 
@@ -47,6 +50,10 @@ public class EntityWindow extends Alert {
 
         dialogPane.setPadding(new Insets(PADDING * 2));
         dialogPane.setContent(decorator.getDecoratedWindow());
+
+        if (entity == Entity.RACE) {
+            getButtonTypes().add(ADD_DOG_TO_RACE);
+        }
     }
 
     private static ImageView getImageView(String url) {

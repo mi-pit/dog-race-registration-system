@@ -73,11 +73,20 @@ public final class SQLiteDatabaseManager {
                 );
                 """;
 
+        String createDogRaceRel = """
+                CREATE TABLE IF NOT EXISTS races (
+                  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                  dog_id     INTEGER NOT NULL REFERENCES dogs,
+                  race_id    INTEGER NOT NULL REFERENCES races
+                );
+                """;
+
         try (Connection conn = DriverManager.getConnection(jdbcUrl);
              Statement stmt = conn.createStatement()) {
             stmt.execute(createUsers);
             stmt.execute(createDogs);
             stmt.execute(createRaces);
+            stmt.execute(createDogRaceRel);
         } catch (SQLException e) {
             throw new RuntimeException("Failed to initialize schema", e);
         }

@@ -4,7 +4,7 @@ import cz.muni.fi.pb175.regsys.gui.Styles;
 import cz.muni.fi.pb175.regsys.model.Dog;
 import cz.muni.fi.pb175.regsys.model.Race;
 import cz.muni.fi.pb175.regsys.util.ControlUtils;
-import javafx.collections.ObservableList;
+import javafx.collections.FXCollections;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -13,9 +13,9 @@ import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 public class RaceFormDialog extends EntityFormDialog<Race> {
     private static final String DATE_FIELD_NAME = "Datum konání";
@@ -27,8 +27,8 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
      * Creates a new dialog for adding a race.
      * The dialog is initialized with empty input fields.
      */
-    public RaceFormDialog(ObservableList<Dog> dogs) {
-        this(null, dogs);
+    public RaceFormDialog() {
+        this(null);
     }
 
     /**
@@ -37,7 +37,7 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
      * @param race the race to edit, or {@code null} to create a new race
      * @param dogs list of all dogs
      */
-    public RaceFormDialog(Race race, ObservableList<Dog> dogs) {
+    public RaceFormDialog(Race race) {
         super(race == null ? "Přidat nový závod" : "Změnit údaje o závodu", "Zadejte údaje",
                 new ButtonType[]{SUBMIT_BUTTON_TYPE, CANCEL_BUTTON_TYPE});
 
@@ -45,7 +45,11 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
         final TextField nameField = (TextField) fields.get(NAME_FIELD_NAME).getValue();
 
         final DatePicker datePicker = ControlUtils.getFormDatePicker(DATE_FIELD_NAME);
-        final ComboBox<Dog> dogComboBox = new ComboBox<>(dogs);
+        final ComboBox<Dog> dogComboBox = new ComboBox<>(FXCollections.observableList(
+                race == null
+                        ? new ArrayList<>()
+                        : race.dogs().stream().toList()));
+
         dogComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Dog dog) {
@@ -54,7 +58,7 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
 
             @Override
             public Dog fromString(String s) {
-                return dogs.stream().filter(dog -> Objects.equals(dog.name(), s)).findAny().orElse(null);
+                return null;
             }
         });
 

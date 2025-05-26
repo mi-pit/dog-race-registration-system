@@ -16,7 +16,12 @@ public class RaceDecorator extends Decorator {
         super(Map.of(
                 "Název", "'" + race.name() + "'",
                 "Datum konání", race.date().format(DateTimeFormatter.ISO_DATE),
-                "Výherce", StringUtils.getRaceWinnerString(race)
+                "Výherce", StringUtils.getRaceWinnerString(race),
+                "Účastníci", getListString(race)
         ));
+    }
+
+    private static String getListString(Race race) {
+        return String.join("\n", race.dogs().stream().map(StringUtils::getDogNameWithOwner).toList());
     }
 }

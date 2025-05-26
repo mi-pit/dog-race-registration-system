@@ -36,6 +36,8 @@ public class RaceRepository extends JdbcRepository<Race> {
 
     @Override
     protected Race mapRow(ResultSet rs) throws SQLException {
+        // TODO: race::dogs
+
         long id = rs.getLong("id");
         String name = rs.getString("name");
         String dateStr = rs.getString("date");

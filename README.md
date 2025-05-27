@@ -8,7 +8,7 @@ Balíček obsahuje
 
 * tuto příručku
 * soubor `regsys.jar` -- soubor aplikace
-* (případně) javafx knihovny pro windows/OS X
+* javafx knihovny pro Windows a OS X
 
 ---
 
@@ -21,14 +21,21 @@ Balíček obsahuje
 
 ### Software
 
-1. Nainstalujte [javafx](https://gluonhq.com/products/javafx/) do tohoto adresáře
-2. Nainstalujte [Java](https://www.oracle.com/cz/java/technologies/downloads/) verze 21+
+* OS: Windows 11, OS X 12+
+* [Java](https://www.oracle.com/cz/java/technologies/downloads/) verze 21+
+* [javafx](https://gluonhq.com/products/javafx/) (v tomto adresáři)
 
 ---
 
 ## Spuštění
 
-Na Linux/MacOS X v terminálu, na Windows v příkazové řádce:
+Windows: spustit `run-Windows.bat`
+
+Na MacOS: spustit `run-MacOS`
+
+Na Linux:
+
+stáhnout javafx do tohoto adresáře
 
 ```
 # Změňte "javafx-sdk" na název stažené složky

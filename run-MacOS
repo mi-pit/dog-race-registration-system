@@ -1,0 +1,16 @@
+#!/bin/bash
+
+SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SOURCE" ]; do
+  DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
+  SOURCE="$( readlink "$SOURCE" )"
+  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
+
+cd "$SCRIPT_DIR" || exit 1
+
+# echo "$SCRIPT_DIR", "$JAVA_HOME"
+
+java --module-path javafx-sdk-macosx-x64/lib/ --add-modules javafx.controls -cp regsys.jar cz.muni.fi.pb175.regsys.Main
+

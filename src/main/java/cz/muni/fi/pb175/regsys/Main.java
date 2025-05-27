@@ -61,7 +61,7 @@ public class Main extends Application {
     /* TODO?
         context menus, tooltips */
 
-    // for testing purposes; realistically it would be done somewhat differently
+    // simplified for testing purposes; realistically it would be done somewhat differently
     private static final User ADMIN_USER = new User("Admin", "ADMIN123");
 
     private static final String LOGIN_PROMPT_TEXT = "Přihlášení/Registrace";

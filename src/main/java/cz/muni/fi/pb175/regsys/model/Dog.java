@@ -1,6 +1,5 @@
 package cz.muni.fi.pb175.regsys.model;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -8,7 +7,7 @@ import static java.util.Objects.requireNonNull;
 
 public record Dog(Long id,
                   String name, User owner, LocalDate birthDate,
-                  DogSize size, String race) implements Serializable {
+                  DogSize size, String race) {
 
     /**
      * Constructs a new {@code Dog} without an ID (typically for new, unsaved entities).

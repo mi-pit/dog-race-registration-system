@@ -1,12 +1,18 @@
 package cz.muni.fi.pb175.regsys.model;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-public record Race(Long id, String name, LocalDate date, Dog winner, Set<Dog> dogs) implements Serializable {
+public record Race(Long id, String name, LocalDate date, Dog winner, Set<Dog> dogs) {
+    /**
+     * @param id     id (for DB)
+     * @param name   race name; may not be null
+     * @param date   date of race
+     * @param winner race's winner (is probably null at the time of creation)
+     * @param dogs   set of dogs who participated
+     */
     public Race(Long id, String name, LocalDate date, Dog winner, Set<Dog> dogs) {
         this.id = id;
         this.name = Objects.requireNonNull(name);
@@ -16,8 +22,6 @@ public record Race(Long id, String name, LocalDate date, Dog winner, Set<Dog> do
     }
 
     /**
-     * Constructs a Race with all fields specified.
-     *
      * @param id     the unique identifier
      * @param name   the name of the race, must not be null
      * @param date   the date of the race; optional

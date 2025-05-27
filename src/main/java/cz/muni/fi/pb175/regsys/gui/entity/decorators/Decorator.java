@@ -16,8 +16,7 @@ public abstract class Decorator {
     private int gridIncr = 0;
 
     protected Decorator(Map<String, String> fields) {
-        this.pane = new GridPane();
-        Styles.setGridPadding(pane, Styles.PADDING, Styles.PADDING);
+        this.pane = Styles.getPaddedGridPane();
 
         ColumnConstraints col1 = new ColumnConstraints();
         col1.setHalignment(HPos.RIGHT);     // Align labels to the right

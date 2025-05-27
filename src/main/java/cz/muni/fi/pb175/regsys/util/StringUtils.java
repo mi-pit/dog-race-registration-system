@@ -39,6 +39,12 @@ public final class StringUtils {
         return object.toString();
     }
 
+    /**
+     * Turns a dog into a properly formatted string
+     *
+     * @param dog dog
+     * @return Dog's name with owner's name in parentheses
+     */
     public static String getDogNameWithOwner(Dog dog) {
         return dog.name() + " (" + dog.owner().name() + ")";
     }

@@ -47,7 +47,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static cz.muni.fi.pb175.regsys.gui.Styles.PADDING;
 import static cz.muni.fi.pb175.regsys.gui.Styles.getHeaderButton;
 import static cz.muni.fi.pb175.regsys.util.StringUtils.toStringNullable;
 
@@ -209,6 +208,10 @@ public class Main extends Application {
         updateDogsTable();
     }
 
+    private boolean adminIsLoggedIn() {
+        return ADMIN_USER.equals(currentUser);
+    }
+
     private void showRaceFormDialog() {
         RaceFormDialog form = new RaceFormDialog();
 
@@ -347,7 +350,7 @@ public class Main extends Application {
                 ),
                 dog -> {
                     assert dog == null || dog.owner() != null;
-                    return ADMIN_USER.equals(currentUser) || (dog != null && dog.owner().equals(currentUser));
+                    return adminIsLoggedIn() || (dog != null && dog.owner().equals(currentUser));
                 }
         );
         updateDogsTable();
@@ -357,7 +360,7 @@ public class Main extends Application {
                 return;
             }
 
-            if (!clicked.owner().equals(currentUser) && !ADMIN_USER.equals(currentUser)) {
+            if (!clicked.owner().equals(currentUser) && !adminIsLoggedIn()) {
                 new EntityWindow("Pes", new DogDecorator(clicked), EntityWindow.Entity.DOG).showAndWait();
                 return;
             }
@@ -366,7 +369,7 @@ public class Main extends Application {
         });
 
         table.setItemDeleter(clicked -> {
-            if ((!clicked.owner().equals(currentUser) && !ADMIN_USER.equals(currentUser))
+            if ((!clicked.owner().equals(currentUser) && !adminIsLoggedIn())
                     || !getUserConfirmation()) {
                 return;
             }
@@ -384,80 +387,30 @@ public class Main extends Application {
                         new Pair<>("Datum", race -> toStringNullable(race.date())),
                         new Pair<>("Výherce", StringUtils::getRaceWinnerString)
                 ),
-                r -> ADMIN_USER.equals(currentUser)
+                r -> adminIsLoggedIn()
         );
         table.setItems(observableRacesList);
         updateRacesTable();
 
         table.setShowItemFunction(clicked -> {
-            if (!ADMIN_USER.equals(currentUser)) {
-                Optional<ButtonType> clickedButton =
-                        new EntityWindow("Závod", new RaceDecorator(clicked), EntityWindow.Entity.RACE)
-                                .showAndWait();
-
-                if (clickedButton.isEmpty()) {
-                    return;
-                }
-
-                if (clickedButton.get() == EntityWindow.ADD_DOG_TO_RACE) {
-                    if (currentUser == null || currentUser.equals(ADMIN_USER)) {
-                        showAlert(Alert.AlertType.WARNING, "Přihlašte se",
-                                "Pro registraci psa se musíte přihlásit");
-                        return;
-                    }
-
-                    Dialog<Dog> addDogDialog = new Dialog<>();
-                    addDogDialog.setTitle("Přihlášení pca");
-                    ObservableList<Dog> filtered =
-                            observableDogsList.filtered(dog -> Objects.equals(dog.owner(), currentUser));
-                    if (filtered.isEmpty()) {
-                        showAlert(Alert.AlertType.WARNING, "Nemáte žádného psa",
-                                "Pro přihlášení psa k závodu musíte nějakého psa mít");
-                        return;
-                    }
-
-                    ComboBox<Dog> dogComboBox = getDogComboBox(filtered);
-
-                    DialogPane dialogPane = addDogDialog.getDialogPane();
-                    dialogPane.getStylesheets().add(
-                            Objects.requireNonNull(EntityTable.class.getResource("/dark-style.css")).toExternalForm());
-
-                    GridPane grid = new GridPane();
-                    Styles.setGridPadding(grid, PADDING, PADDING);
-                    grid.add(new Label("Pes:"), 0, 0);
-                    grid.add(dogComboBox, 1, 0);
-
-                    dialogPane.setContent(grid);
-
-                    dialogPane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-
-                    addDogDialog.setResultConverter(buttonType ->
-                            buttonType == ButtonType.CANCEL
-                                    ? null
-                                    : dogComboBox.getValue()
-                    );
-
-                    Optional<Dog> maybeDog = addDogDialog.showAndWait();
-                    System.out.println(maybeDog);
-                    maybeDog.ifPresent(dog -> clicked.dogs().add(dog));
-                }
-
+            if (adminIsLoggedIn()) {
+                showRaceFormDialog(clicked);
                 return;
             }
 
-            Dialog<Race> dialog = new RaceFormDialog(clicked);
-            Optional<Race> maybeRace = dialog.showAndWait();
-            if (maybeRace.isEmpty()) {
-                return;
-            }
+            Optional<ButtonType> clickedButton =
+                    new EntityWindow("Závod", new RaceDecorator(clicked), EntityWindow.Entity.RACE)
+                            .showAndWait();
 
-            raceRepository.deleteIfPresent(clicked);
-            raceRepository.add(maybeRace.get());
-            updateRacesTable();
+            clickedButton.ifPresent(buttonType -> {
+                if (buttonType == EntityWindow.ADD_DOG_TO_RACE) {
+                    addDogToRace(clicked);
+                }
+            });
         });
 
         table.setItemDeleter(item -> {
-            if (!ADMIN_USER.equals(currentUser) || !getUserConfirmation()) {
+            if (!adminIsLoggedIn() || !getUserConfirmation()) {
                 return;
             }
 
@@ -466,6 +419,58 @@ public class Main extends Application {
         });
 
         return table;
+    }
+
+    private void addDogToRace(Race clicked) {
+        if (currentUser == null || currentUser.equals(ADMIN_USER)) {
+            showAlert(Alert.AlertType.WARNING, "Přihlašte se",
+                    "Pro registraci psa se musíte přihlásit");
+            return;
+        }
+
+        Dialog<Dog> addDogDialog = new Dialog<>();
+        addDogDialog.setTitle("Přihlášení pca");
+        ObservableList<Dog> filtered =
+                observableDogsList.filtered(dog -> Objects.equals(dog.owner(), currentUser));
+        if (filtered.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Nemáte žádného psa",
+                    "Pro přihlášení psa k závodu musíte nějakého psa mít");
+            return;
+        }
+
+        ComboBox<Dog> dogComboBox = getDogComboBox(filtered);
+
+        DialogPane dialogPane = addDogDialog.getDialogPane();
+        dialogPane.getStylesheets().add(
+                Objects.requireNonNull(EntityTable.class.getResource("/dark-style.css")).toExternalForm());
+
+        GridPane grid = Styles.getPaddedGridPane();
+        grid.add(new Label("Pes:"), 0, 0);
+        grid.add(dogComboBox, 1, 0);
+
+        dialogPane.setContent(grid);
+        dialogPane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        addDogDialog.setResultConverter(buttonType ->
+                buttonType == ButtonType.CANCEL
+                        ? null
+                        : dogComboBox.getValue()
+        );
+
+        Optional<Dog> maybeDog = addDogDialog.showAndWait();
+        maybeDog.ifPresent(dog -> clicked.dogs().add(dog));
+    }
+
+    private void showRaceFormDialog(Race clicked) {
+        Dialog<Race> dialog = new RaceFormDialog(clicked);
+        Optional<Race> maybeRace = dialog.showAndWait();
+        if (maybeRace.isEmpty()) {
+            return;
+        }
+
+        raceRepository.deleteIfPresent(clicked);
+        raceRepository.add(maybeRace.get());
+        updateRacesTable();
     }
 
     private TabPane setUpTabs() {
@@ -484,8 +489,7 @@ public class Main extends Application {
     }
 
     private Pane setUpHeader() {
-        GridPane loginHeaderGrid = new GridPane();
-        Styles.setGridPadding(loginHeaderGrid, PADDING, PADDING);
+        GridPane loginHeaderGrid = Styles.getPaddedGridPane();
         loginHeaderGrid.add(currentUserLabel, 0, 0);
         loginHeaderGrid.add(logInButton, 0, 1);
         loginHeaderGrid.add(logOutButton, 1, 1);
@@ -497,15 +501,13 @@ public class Main extends Application {
 
         header.setRight(loginHeaderGrid);
 
-        GridPane buttons = new GridPane();
+        GridPane buttons = Styles.getPaddedGridPane();
         buttons.add(dogRegButton, 0, 0);
 
         raceRegButton.setVisible(false); // enable on admin log–in
         manageUsersButton.setVisible(false);
         buttons.add(raceRegButton, 1, 0);
         buttons.add(manageUsersButton, 2, 0);
-
-        Styles.setGridPadding(buttons, PADDING, PADDING);
 
         header.setCenter(buttons);
 

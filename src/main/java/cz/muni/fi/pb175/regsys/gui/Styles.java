@@ -14,8 +14,8 @@ import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 
-import java.util.Arrays;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * An abstract class with constants to ensure visual unity in a JavaFX app
@@ -60,10 +60,9 @@ public final class Styles {
      * @return A string with the style to set the color
      */
     public static String getColorStyle(StyleGround ground, String rgbStr) {
-        if (Arrays.stream(new int[]{3, 6, 8}) // the string must be a certain length
-                .noneMatch(e -> e == rgbStr.length())) {
-            System.err.println("getBackgroundColorStyle: invalid rgbStr value");
-            throw new IllegalArgumentException("Invalid format");
+        // the string must be a certain length
+        if (!Set.of(3, 6, 8).contains(rgbStr.length())) {
+            throw new IllegalArgumentException("Invalid format: '" + rgbStr + "'");
         }
         return "-fx-" + ground.name().toLowerCase() + "ground-color: #" + rgbStr + ";";
     }
@@ -113,6 +112,15 @@ public final class Styles {
         grid.setVgap(padIn);
         grid.setHgap(padIn);
         grid.setPadding(new Insets(padOut));
+    }
+
+    /**
+     * @return {@link GridPane} with padding set to {@code PADDING}
+     */
+    public static GridPane getPaddedGridPane() {
+        GridPane grid = new GridPane();
+        setGridPadding(grid, PADDING, PADDING);
+        return grid;
     }
 
     /**

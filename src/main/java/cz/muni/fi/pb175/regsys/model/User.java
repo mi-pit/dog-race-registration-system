@@ -1,6 +1,5 @@
 package cz.muni.fi.pb175.regsys.model;
 
-import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -13,7 +12,7 @@ import java.util.Objects;
  * @param name         the username; must not be null
  * @param passwordHash the SHA-256 hash of the user's password; must not be null
  */
-public record User(Long id, String name, String passwordHash) implements Serializable {
+public record User(Long id, String name, String passwordHash) {
     /**
      * Constructs a User with specified ID, username, and password hash.
      *

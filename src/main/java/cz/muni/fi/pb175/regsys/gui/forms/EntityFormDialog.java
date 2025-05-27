@@ -29,12 +29,10 @@ public abstract class EntityFormDialog<T> extends Dialog<T> {
 
     protected EntityFormDialog(String title, String header, ButtonType[] buttonTypes) {
         fields = new Hashtable<>();
+        grid = Styles.getPaddedGridPane();
 
         setTitle(title);
         setHeaderText(header);
-
-        grid = new GridPane();
-        Styles.setGridPadding(grid, Styles.PADDING, Styles.PADDING);
 
         DialogPane dialogPane = getDialogPane();
         dialogPane.getStylesheets().add(Styles.STYLESHEET);

@@ -9,7 +9,7 @@ import javafx.scene.control.DatePicker;
  * Provides helper methods for buttons, date pickers, and combo boxes.
  * This class is not meant to be instantiated.
  */
-public abstract class ControlUtils {
+public final class ControlUtils {
     /**
      * Sets the disable state of all buttons in the given collection.
      *
@@ -37,7 +37,7 @@ public abstract class ControlUtils {
     /**
      * Creates a {@link ComboBox} populated with the specified enum values and prompt text.
      *
-     * @param <T> the enum type
+     * @param <T>    the enum type
      * @param prompt the prompt text to display inside the combo box
      * @param values the array of enum values to add to the combo box
      * @return a new {@link ComboBox} instance containing the given values and prompt text

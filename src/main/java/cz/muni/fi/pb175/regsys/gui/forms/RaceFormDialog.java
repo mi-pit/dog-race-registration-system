@@ -35,7 +35,6 @@ public class RaceFormDialog extends EntityFormDialog<Race> {
      * Creates a dialog for editing an existing race or adding a new one.
      *
      * @param race the race to edit, or {@code null} to create a new race
-     * @param dogs list of all dogs
      */
     public RaceFormDialog(Race race) {
         super(race == null ? "Přidat nový závod" : "Změnit údaje o závodu", "Zadejte údaje",

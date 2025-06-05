@@ -23,7 +23,7 @@ Balíček obsahuje
 
 * OS: Windows 11, OS X 12+
 * [Java](https://www.oracle.com/cz/java/technologies/downloads/) verze 21+
-* [javafx](https://gluonhq.com/products/javafx/) (v tomto adresáři)
+* [JavaFX SDK](https://gluonhq.com/products/javafx/) (v tomto adresáři)
 
 ---
 

@@ -29,15 +29,25 @@ Balíček obsahuje
 
 ## Spuštění
 
-Windows: spustit `run-Windows.bat`
+**Windows**: spustit `run-Windows.bat`
 
-Na MacOS: spustit `run-MacOS`
+**MacOS** *(otestováno na procesorech M1 Pro a mid-2015 intel)*:
 
-Na Linux:
+* spustit `run-MacOS`
+* pokud nefunguje – následujte návod "Linux/MacOS" níže
 
-stáhnout javafx do tohoto adresáře
+**Linux / MacOS**:
 
-```
+1. Stáhnout JavaFX SDK do tohoto adresáře
+    1. Stáhnout z internetu (link výše)
+    2. Rozbalit
+2. (v terminálu) spustit příkazem níže
+
+```bash
 # Změňte "javafx-sdk" na název stažené složky
-java --module-path javafx-sdk/lib/ --add-modules javafx.controls -cp regsys.jar cz.muni.fi.pb175.regsys.Main
+# která obsahuje javafx lib
+java --module-path javafx-sdk/lib/  \
+    --add-modules javafx.controls   \
+    -cp regsys.jar                  \
+    cz.muni.fi.pb175.regsys.Main
 ```
